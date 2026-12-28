@@ -204,6 +204,80 @@ using (var store = new StatsStore(dbPath))
     Check("reset clears exam attempts", store.GetExamAttempts().Count == 0);
 }
 
+// --- exam view model flow -------------------------------------------------
+using (var store = new StatsStore(dbPath))
+{
+    store.Reset();
+    var exam = new ExamViewModel(bank, new ExamBuilder(seed: 5), store);
+    Check("exam starts on the start screen", exam.IsStart && exam.Phase == ExamPhase.Start);
+
+    exam.StartCommand.Execute(null);
+    Check("starting the exam moves to in progress", exam.IsInProgress);
+    Check("exam has 60 questions", exam.TotalQuestions == 60);
+    Check("exam opens on the first question", exam.ProgressText == "Question 1 of 60");
+    Check("cannot go previous on the first question", !exam.CanGoPrevious);
+    Check("can go next on the first question", exam.CanGoNext);
+    Check("all questions start unanswered", exam.AnsweredCount == 0 && exam.UnansweredCount == 60);
+    Check("unanswered warning shows", exam.HasUnanswered);
+
+    exam.SelectChoiceCommand.Execute(exam.Choices[0]);
+    Check("selecting a choice records an answer", exam.AnsweredCount == 1);
+    Check("the chosen choice is marked selected", exam.Choices[0].IsSelected);
+
+    exam.SelectChoiceCommand.Execute(exam.Choices[2]);
+    Check("changing the answer keeps one answer", exam.AnsweredCount == 1);
+    Check("the new choice is selected", exam.Choices[2].IsSelected && !exam.Choices[0].IsSelected);
+
+    exam.ClearChoiceCommand.Execute(null);
+    Check("clearing the answer removes it", exam.AnsweredCount == 0 && exam.Choices.All(c => !c.IsSelected));
+
+    exam.PreviousCommand.Execute(null);
+    Check("previous does nothing on the first question", exam.ProgressText == "Question 1 of 60");
+    exam.NextCommand.Execute(null);
+    Check("next advances", exam.ProgressText == "Question 2 of 60");
+    Check("can go previous on the second question", exam.CanGoPrevious);
+
+    // Answer every question correctly.
+    while (exam.CanGoPrevious)
+        exam.PreviousCommand.Execute(null);
+    for (var i = 0; i < exam.TotalQuestions; i++)
+    {
+        var correctIndex = exam.Questions[i].Answer;
+        exam.SelectChoiceCommand.Execute(exam.Choices.First(c => c.Index == correctIndex));
+        exam.NextCommand.Execute(null);
+    }
+    Check("all questions answered", exam.AnsweredCount == 60 && !exam.HasUnanswered);
+
+    exam.SubmitCommand.Execute(null);
+    Check("submitting shows the results", exam.IsResults);
+    Check("a perfect paper scores 60", exam.ScoreText.Contains("60 out of 60"));
+    Check("a perfect paper passes", exam.Passed);
+    Check("review has one row per question", exam.Review.Count == 60);
+    Check("review rows are all correct", exam.Review.All(r => r.WasCorrect && !r.ShowCorrectAnswer));
+    Check("exam answers feed the per-question statistics",
+        store.GetOverallSummary().Correct == 60);
+
+    var attempts = store.GetExamAttempts();
+    Check("one exam attempt recorded", attempts.Count == 1);
+    Check("recorded attempt keeps the score", attempts[0].Correct == 60 && attempts[0].Total == 60);
+    Check("recorded attempt passes", attempts[0].Passed);
+
+    // Retry clears the answers but keeps the same questions.
+    var firstQid = exam.Questions[0].Qid;
+    exam.RetryCommand.Execute(null);
+    Check("retry returns to the exam", exam.IsInProgress);
+    Check("retry clears the answers", exam.AnsweredCount == 0);
+    Check("retry keeps the same paper", exam.Questions[0].Qid == firstQid);
+
+    // Submitting a blank paper records skips and fails.
+    exam.SubmitCommand.Execute(null);
+    Check("a blank paper scores zero", exam.ScoreText.Contains("0 out of 60"));
+    Check("a blank paper does not pass", !exam.Passed);
+    Check("blank answers are recorded as skips",
+        store.GetOverallSummary().Skipped >= 60);
+    Check("a failing attempt is recorded", store.GetExamAttempts()[0].Correct == 0);
+}
+
 // --- view-model answer flow ----------------------------------------------
 using (var store = new StatsStore(dbPath))
 {

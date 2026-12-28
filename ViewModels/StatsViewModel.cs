@@ -36,9 +36,21 @@ public sealed class TopicStatRow
     public required int QuestionsTotal { get; init; }
 }
 
+/// <summary>One row in the exam history.</summary>
+public sealed class ExamAttemptRow
+{
+    public required string When { get; init; }
+    public required string Score { get; init; }
+    public required string Percentage { get; init; }
+    public required string Duration { get; init; }
+    public required string Result { get; init; }
+    public required bool Passed { get; init; }
+}
+
 /// <summary>
-/// Presents aggregate statistics: overall totals, a per-question table and a
-/// per-topic rollup, all derived from the SQLite stats store.
+/// Presents aggregate statistics: overall totals, a per-question table, a
+/// per-topic rollup and a history of practice exams, all derived from the
+/// SQLite stats store.
 /// </summary>
 public partial class StatsViewModel : ViewModelBase
 {
@@ -51,17 +63,22 @@ public partial class StatsViewModel : ViewModelBase
         _store = store;
         Rows = new ObservableCollection<QuestionStatRow>();
         TopicRows = new ObservableCollection<TopicStatRow>();
+        ExamRows = new ObservableCollection<ExamAttemptRow>();
         Refresh();
     }
 
     public ObservableCollection<QuestionStatRow> Rows { get; }
     public ObservableCollection<TopicStatRow> TopicRows { get; }
+    public ObservableCollection<ExamAttemptRow> ExamRows { get; }
 
     [ObservableProperty]
     public partial string OverallSummaryText { get; set; } = "";
 
     [ObservableProperty]
     public partial bool HasData { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasExamAttempts { get; set; }
 
     [ObservableProperty]
     public partial string DatabasePath { get; set; } = "";
@@ -134,6 +151,32 @@ public partial class StatsViewModel : ViewModelBase
                 QuestionsTotal = topic.QuestionCount,
             });
         }
+
+        BuildExamRows();
+    }
+
+    private void BuildExamRows()
+    {
+        ExamRows.Clear();
+        foreach (var attempt in _store.GetExamAttempts())
+        {
+            ExamRows.Add(new ExamAttemptRow
+            {
+                When = attempt.Timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+                Score = $"{attempt.Correct} / {attempt.Total}",
+                Percentage = attempt.Percentage.ToString("P0"),
+                Duration = FormatDuration(attempt.Duration),
+                Result = attempt.Passed ? "Pass" : "Not yet",
+                Passed = attempt.Passed,
+            });
+        }
+        HasExamAttempts = ExamRows.Count > 0;
+    }
+
+    private static string FormatDuration(TimeSpan duration)
+    {
+        var minutes = (int)Math.Round(duration.TotalMinutes);
+        return minutes <= 0 ? "under a minute" : $"{minutes} min";
     }
 
     [RelayCommand]

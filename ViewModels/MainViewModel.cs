@@ -27,6 +27,8 @@ public partial class MainViewModel : ViewModelBase
         Bank = bank;
         Quiz = new QuizViewModel(bank, new QuizEngine(), store);
         Stats = new StatsViewModel(bank, store);
+        Exam = new ExamViewModel(bank, new ExamBuilder(), store);
+        Exam.ExitRequested += ShowQuiz;
 
         TopicOptions = new ObservableCollection<TopicOption>
         {
@@ -36,11 +38,13 @@ public partial class MainViewModel : ViewModelBase
             TopicOptions.Add(new TopicOption { Slug = t.Slug, Name = t.Name });
 
         SelectedTopic = TopicOptions[0];
-        CurrentView = Quiz;    }
+        CurrentView = Quiz;
+    }
 
     public QuestionBank Bank { get; }
     public QuizViewModel Quiz { get; }
     public StatsViewModel Stats { get; }
+    public ExamViewModel Exam { get; }
     public ObservableCollection<TopicOption> TopicOptions { get; }
 
     [ObservableProperty]
@@ -48,6 +52,12 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial bool IsQuizActive { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsStatsActive { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsExamActive { get; set; }
 
     [ObservableProperty]
     public partial bool UnseenOnly { get; set; }
@@ -64,7 +74,7 @@ public partial class MainViewModel : ViewModelBase
     private void ShowQuiz()
     {
         CurrentView = Quiz;
-        IsQuizActive = true;
+        SetActiveScreen(quiz: true);
     }
 
     [RelayCommand]
@@ -72,7 +82,21 @@ public partial class MainViewModel : ViewModelBase
     {
         Stats.Refresh();
         CurrentView = Stats;
-        IsQuizActive = false;
+        SetActiveScreen(stats: true);
+    }
+
+    [RelayCommand]
+    private void ShowExam()
+    {
+        CurrentView = Exam;
+        SetActiveScreen(exam: true);
+    }
+
+    private void SetActiveScreen(bool quiz = false, bool stats = false, bool exam = false)
+    {
+        IsQuizActive = quiz;
+        IsStatsActive = stats;
+        IsExamActive = exam;
     }
 
     /// <summary>Pushes the current topic/unseen selections into the quiz filter.</summary>

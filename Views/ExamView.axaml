@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:nzart_quiz.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="560"
+             x:Class="nzart_quiz.Views.ExamView"
+             x:DataType="vm:ExamViewModel">
+
+    <Design.DataContext>
+        <vm:ExamViewModel />
+    </Design.DataContext>
+
+    <UserControl.Styles>
+        <Style Selector="Border.choice">
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#D1D5DB" />
+        </Style>
+        <Style Selector="Border.choice.selected">
+            <Setter Property="Background" Value="#33256EB0" />
+            <Setter Property="BorderBrush" Value="#3B82F6" />
+        </Style>
+        <Style Selector="Button.choiceButton">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="TextBlock.review-correct">
+            <Setter Property="Foreground" Value="#16A34A" />
+        </Style>
+        <Style Selector="TextBlock.review-wrong">
+            <Setter Property="Foreground" Value="#EF4444" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="14">
+
+            <!-- Start screen -->
+            <StackPanel IsVisible="{Binding IsStart}" Spacing="12">
+                <TextBlock Text="Practice exam" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
+                           Text="This is a practice exam of 60 questions, one from each part of the subject, in the same proportions as the real exam." />
+                <TextBlock TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
+                           Text="Answer the questions one at a time. You can go back and change an answer, and no answers are shown until you submit. You need 40 correct answers out of 60 to pass." />
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,6,0,0">
+                    <Button Content="Start exam" Command="{Binding StartCommand}" FontWeight="SemiBold" />
+                    <Button Content="Return to practice" Command="{Binding ExitCommand}" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Exam in progress -->
+            <StackPanel IsVisible="{Binding IsInProgress}" Spacing="14">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{Binding ProgressText}" FontWeight="SemiBold" />
+                    <TextBlock Classes="muted" VerticalAlignment="Center"
+                               Text="{Binding AnsweredCount, StringFormat='{}{0} answered'}" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding TopicName}" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#9CA3AF" />
+
+                <TextBlock Text="{Binding QuestionText}" FontSize="20" TextWrapping="Wrap" />
+
+                <Image x:Name="QuestionImage"
+                       MaxWidth="420" MaxHeight="240"
+                       HorizontalAlignment="Left"
+                       Stretch="Uniform"
+                       IsVisible="{Binding HasImage}" />
+
+                <ItemsControl ItemsSource="{Binding Choices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:ChoiceOption">
+                            <Border Classes="choice"
+                                    Classes.selected="{Binding IsSelected}">
+                                <Button Classes="choiceButton"
+                                        Command="{Binding $parent[ItemsControl].DataContext.SelectChoiceCommand}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Text="{Binding Letter, StringFormat='{}{0})'}"
+                                                   FontWeight="SemiBold" VerticalAlignment="Top" MinWidth="18" />
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Button>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button Content="◀ Previous" Command="{Binding PreviousCommand}"
+                            IsEnabled="{Binding CanGoPrevious}" />
+                    <Button Content="Next ▶" Command="{Binding NextCommand}"
+                            IsEnabled="{Binding CanGoNext}" />
+                    <Button Content="Clear answer" Command="{Binding ClearChoiceCommand}" />
+                    <Button x:Name="SubmitButton" Content="Submit exam"
+                            Click="OnSubmitClick" FontWeight="SemiBold" />
+                </StackPanel>
+
+                <TextBlock Classes="muted" IsVisible="{Binding HasUnanswered}"
+                           Text="{Binding UnansweredCount, StringFormat='{}{0} questions are still unanswered.'}" />
+            </StackPanel>
+
+            <!-- Results -->
+            <StackPanel IsVisible="{Binding IsResults}" Spacing="12">
+                <TextBlock Text="Results" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding ResultHeading}" FontSize="18" FontWeight="SemiBold"
+                           Classes.review-correct="{Binding Passed}"
+                           Classes.review-wrong="{Binding !Passed}" />
+                <TextBlock Text="{Binding ScoreText}" />
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,8">
+                    <Button Content="Retry this exam" Command="{Binding RetryCommand}" />
+                    <Button Content="New exam" Command="{Binding NewExamCommand}" />
+                    <Button Content="Return to practice" Command="{Binding ExitCommand}" />
+                </StackPanel>
+
+                <TextBlock Text="Review" FontSize="16" FontWeight="SemiBold" />
+                <ItemsControl ItemsSource="{Binding Review}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:ExamReviewRow">
+                            <Border Padding="12,10" Margin="0,4" CornerRadius="6"
+                                    BorderThickness="1" BorderBrush="#33808080">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="{Binding Heading}" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Classes="muted" Text="{Binding Topic}" />
+                                    <TextBlock Text="{Binding YourAnswerLine}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding CorrectAnswerLine}" TextWrapping="Wrap"
+                                               IsVisible="{Binding ShowCorrectAnswer}"
+                                               Classes.review-correct="True" />
+                                    <TextBlock Classes="review-correct"
+                                               IsVisible="{Binding WasCorrect}"
+                                               Text="✓ Correct" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

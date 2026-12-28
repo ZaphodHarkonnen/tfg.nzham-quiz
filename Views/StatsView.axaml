@@ -97,6 +97,38 @@
                     </ScrollViewer>
                 </DockPanel>
             </TabItem>
+            <TabItem Header="Practice exams">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Margin="8,6" Opacity="0.7"
+                               IsVisible="{Binding !HasExamAttempts}"
+                               Text="No practice exams have been completed yet." />
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="200,120,110,120,*"
+                          Margin="8,6" IsHitTestVisible="False"
+                          IsVisible="{Binding HasExamAttempts}">
+                        <TextBlock Grid.Column="0" Text="When" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="Score" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" Text="Percentage" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="3" Text="Time taken" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="Result" FontWeight="SemiBold" />
+                    </Grid>
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding ExamRows}"
+                                      HorizontalAlignment="Stretch">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:ExamAttemptRow">
+                                    <Grid ColumnDefinitions="200,120,110,120,*" Margin="8,3">
+                                        <TextBlock Grid.Column="0" Text="{Binding When}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Score}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Percentage}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Duration}" />
+                                        <TextBlock Grid.Column="4" Text="{Binding Result}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>

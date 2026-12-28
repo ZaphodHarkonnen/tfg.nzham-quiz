@@ -24,12 +24,15 @@
                            Text="NZART Amateur Radio Quiz" />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8"
                             HorizontalAlignment="Right">
-                    <Button Content="Quiz"
+                    <Button Content="Practice"
                             Command="{Binding ShowQuizCommand}"
                             IsEnabled="{Binding !IsQuizActive}" />
+                    <Button Content="Practice exam"
+                            Command="{Binding ShowExamCommand}"
+                            IsEnabled="{Binding !IsExamActive}" />
                     <Button Content="Statistics"
                             Command="{Binding ShowStatsCommand}"
-                            IsEnabled="{Binding IsQuizActive}" />
+                            IsEnabled="{Binding !IsStatsActive}" />
                 </StackPanel>
             </DockPanel>
         </Border>
