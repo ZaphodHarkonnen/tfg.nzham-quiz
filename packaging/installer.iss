@@ -13,6 +13,7 @@
   #define AppVersion "0.1.0"
 #endif
 #ifndef PublishDir
+  ; Relative to this .iss file, which lives in packaging/.
   #define PublishDir "..\artifacts\publish-win-x64"
 #endif
 
