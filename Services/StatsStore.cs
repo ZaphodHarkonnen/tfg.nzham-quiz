@@ -243,7 +243,11 @@ public sealed class StatsStore : IDisposable
         return result;
     }
 
-    /// <summary>Aggregate totals across every recorded attempt.</summary>
+    /// <summary>
+    /// Aggregate totals across every recorded attempt, plus the number of
+    /// distinct questions seen. Note that the answer counts are totals over
+    /// attempts, so they can exceed <see cref="StatsSummary.QuestionsSeen"/>.
+    /// </summary>
     public StatsSummary GetOverallSummary()
     {
         using var cmd = _connection.CreateCommand();
@@ -261,7 +265,7 @@ public sealed class StatsStore : IDisposable
             Correct = reader.GetInt32(0),
             Wrong = reader.GetInt32(1),
             Skipped = reader.GetInt32(2),
-            QuestionsAttempted = reader.GetInt32(3),
+            QuestionsSeen = reader.GetInt32(3),
         };
     }
 

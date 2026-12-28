@@ -70,7 +70,7 @@
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,100,80,80,70,70,90"
                           Margin="8,6" IsHitTestVisible="False">
                         <TextBlock Grid.Column="0" Text="Topic" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="1" Text="Attempted" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="Seen" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="2" Text="Total" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="3" Text="Correct" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="4" Text="Wrong" FontWeight="SemiBold" />
@@ -84,7 +84,7 @@
                                 <DataTemplate DataType="vm:TopicStatRow">
                                     <Grid ColumnDefinitions="*,100,80,80,70,70,90" Margin="8,3">
                                         <TextBlock Grid.Column="0" Text="{Binding Topic}" TextTrimming="CharacterEllipsis" ClipToBounds="True" Margin="0,0,8,0" />
-                                        <TextBlock Grid.Column="1" Text="{Binding QuestionsAttempted}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding QuestionsSeen}" />
                                         <TextBlock Grid.Column="2" Text="{Binding QuestionsTotal}" />
                                         <TextBlock Grid.Column="3" Text="{Binding Correct}" />
                                         <TextBlock Grid.Column="4" Text="{Binding Wrong}" />

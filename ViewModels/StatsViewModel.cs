@@ -28,7 +28,11 @@ public sealed class TopicStatRow
     public required int Wrong { get; init; }
     public required int Skipped { get; init; }
     public required string SuccessRate { get; init; }
-    public required int QuestionsAttempted { get; init; }
+
+    /// <summary>Distinct questions in the topic that have any recorded result.</summary>
+    public required int QuestionsSeen { get; init; }
+
+    /// <summary>Total questions in the topic.</summary>
     public required int QuestionsTotal { get; init; }
 }
 
@@ -75,7 +79,7 @@ public partial class StatsViewModel : ViewModelBase
             ? "No questions answered yet."
             : $"{overall.Answered} answered ({overall.Correct} correct, {overall.Wrong} wrong) · " +
               $"{overall.Skipped} skipped · " +
-              $"{overall.QuestionsAttempted} of {_bank.Questions.Count} questions seen · " +
+              $"{overall.QuestionsSeen} of {_bank.Questions.Count} questions seen · " +
               $"success rate {FormatRate(overall.SuccessRate)}";
 
         Rows.Clear();
@@ -106,7 +110,7 @@ public partial class StatsViewModel : ViewModelBase
             var correct = 0;
             var wrong = 0;
             var skipped = 0;
-            var attempted = 0;
+            var seen = 0;
             foreach (var qid in topicQids)
             {
                 if (!byQid.TryGetValue(qid, out var s))
@@ -114,7 +118,7 @@ public partial class StatsViewModel : ViewModelBase
                 correct += s.Correct;
                 wrong += s.Wrong;
                 skipped += s.Skipped;
-                attempted++;
+                seen++;
             }
 
             var answered = correct + wrong;
@@ -126,7 +130,7 @@ public partial class StatsViewModel : ViewModelBase
                 Wrong = wrong,
                 Skipped = skipped,
                 SuccessRate = FormatRate(rate),
-                QuestionsAttempted = attempted,
+                QuestionsSeen = seen,
                 QuestionsTotal = topic.QuestionCount,
             });
         }

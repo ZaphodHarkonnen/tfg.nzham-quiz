@@ -69,6 +69,9 @@ using (var store = new StatsStore(dbPath))
     Check("overall answered excludes skips = 3", overall.Answered == 3);
     Check("overall correct = 2", overall.Correct == 2);
     Check("overall skipped = 1", overall.Skipped == 1);
+    // "seen" counts distinct questions, so one question answered several times
+    // is still one question seen. This is why answer totals can exceed seen.
+    Check("overall questions seen counts distinct questions = 1", overall.QuestionsSeen == 1);
 
     // persistence across reopen
     store.Dispose();

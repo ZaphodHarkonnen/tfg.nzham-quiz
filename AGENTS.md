@@ -109,8 +109,10 @@ statistics in SQLite. See `README.md` for the user-facing description and
 
 ## Documentation
 
-- Keep `README.md`, `docs/user-guide.md` and `docs/framework-options.md` up to
-  date with behaviour changes.
+- Keep `README.md`, `docs/user-guide.md`, `docs/developer-guide.md` and
+  `docs/framework-options.md` up to date with behaviour changes.
+- `README.md` is an introduction for new users and developers; put detail in the
+  guides it links to rather than growing the README.
 - The user guide is written for a reader of about 13 years old. Use plain words,
   avoid needless abbreviations, and explain any term you introduce.
 - When you add a feature a user can see, mention it in the user guide and in the

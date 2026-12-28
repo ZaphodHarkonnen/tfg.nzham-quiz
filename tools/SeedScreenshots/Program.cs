@@ -59,4 +59,4 @@ var summary = store.GetOverallSummary();
 Console.WriteLine(
     $"Seeded {dbPath}: {summary.Answered} answered " +
     $"({summary.Correct} correct, {summary.Wrong} wrong), {summary.Skipped} skipped, " +
-    $"{summary.QuestionsAttempted} questions across {bank.Topics.Count} topics.");
+    $"{summary.QuestionsSeen} questions across {bank.Topics.Count} topics.");

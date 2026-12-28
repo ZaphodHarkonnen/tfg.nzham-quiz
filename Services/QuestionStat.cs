@@ -31,7 +31,7 @@ public sealed class StatsSummary
     public int Skipped { get; init; }
 
     /// <summary>Number of distinct questions that appear in the statistics.</summary>
-    public int QuestionsAttempted { get; init; }
+    public int QuestionsSeen { get; init; }
 
     /// <summary>Total answers given (correct or wrong, not counting skips).</summary>
     public int Answered => Correct + Wrong;
