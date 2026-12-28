@@ -17,6 +17,8 @@ learn from it.
 The program also keeps track of how well you are doing, so you can see which
 questions you find hard and which ones you already know well.
 
+![The quiz screen showing a question, four lettered answers, and buttons to skip or continue](images/quiz-question.png)
+
 ---
 
 ## Starting the program
@@ -49,6 +51,8 @@ The four answers are labelled a, b, c and d on the screen.
 Some questions show a picture, such as a drawing of a circuit or an antenna.
 Look at the picture before you choose your answer.
 
+![A question that includes a block diagram of an HF station](images/quiz-figure-question.png)
+
 As soon as you answer, you cannot change your choice. This is so that the score
 at the end is honest about what you really knew.
 
@@ -61,6 +65,10 @@ When you answer, the program tells you straight away whether you were right.
 - If you were **right**, it shows a green tick and the correct answer.
 - If you were **wrong**, it shows a red cross, tells you that you were wrong,
   and shows you the correct answer.
+
+![A correct answer, shown with a green tick and the correct answer named](images/quiz-answer-correct.png)
+
+![A wrong answer, shown with a red cross and the correct answer named](images/quiz-answer-wrong.png)
 
 Just below that, the program tells you how you have done on **this question** in
 the past. For example, it might say that you have got it right twice and wrong
@@ -86,6 +94,8 @@ When you skip a question:
 
 Use the **S** key when you honestly do not know the answer. That way, the score
 you see later truly shows what you have learned.
+
+![A skipped question, showing the correct answer in a message underneath](images/quiz-skipped.png)
 
 ---
 
@@ -153,6 +163,8 @@ Below the summary there are two tables.
   the questions that need more work.
 - **By topic** adds up the same information for each topic, so you can see which
   parts of the subject you are strongest and weakest in.
+
+![The Statistics screen showing a summary and a table of results for each topic](images/statistics-by-topic.png)
 
 Click **Statistics** and then **Quiz** at the top to swap between the two
 screens at any time.
