@@ -101,6 +101,27 @@ public partial class QuizViewModel : ViewModelBase
         Submit();
     }
 
+    /// <summary>
+    /// Selects a choice by its 1-based number, for number-key answering.
+    /// Returns false when the index is out of range or the question is already
+    /// answered, so the caller can decide how to handle the key.
+    /// </summary>
+    public bool SelectByIndex(int index)
+    {
+        if (!_awaitingAnswer)
+            return false;
+
+        var choice = Choices.FirstOrDefault(c => c.Index == index);
+        if (choice is null)
+            return false;
+
+        foreach (var c in Choices)
+            c.IsSelected = ReferenceEquals(c, choice);
+
+        Submit();
+        return true;
+    }
+
     [RelayCommand]
     private void NextQuestion() => LoadNextQuestion();
 

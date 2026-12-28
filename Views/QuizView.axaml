@@ -79,8 +79,13 @@
                                         Command="{Binding $parent[ItemsControl].DataContext.SelectChoiceCommand}"
                                         CommandParameter="{Binding}">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Text="{Binding Index, StringFormat='{}{0}.'}"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Top"
+                                                   MinWidth="18" />
                                         <TextBlock Text="{Binding Letter, StringFormat='{}{0})'}"
                                                    FontWeight="SemiBold"
+                                                   Opacity="0.6"
                                                    VerticalAlignment="Top" />
                                         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
                                     </StackPanel>
@@ -111,12 +116,16 @@
                             IsEnabled="{Binding HasAnswered}"
                             FontWeight="SemiBold" />
                     <TextBlock VerticalAlignment="Center" Opacity="0.6" FontSize="12"
+                               IsVisible="{Binding !HasAnswered}"
                                Text="{Binding ProgressText}" />
+                    <TextBlock VerticalAlignment="Center" Opacity="0.6" FontSize="12"
+                               IsVisible="{Binding HasAnswered}"
+                               Text="Press Enter or Space for the next question" />
                 </StackPanel>
 
                 <TextBlock IsVisible="{Binding !HasAnswered}"
                            Opacity="0.55" FontSize="12"
-                           Text="Click a choice to answer." />
+                           Text="Press a number key (1–4) to answer, or click a choice." />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

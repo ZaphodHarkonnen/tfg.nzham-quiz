@@ -113,6 +113,19 @@ using (var store = new StatsStore(dbPath))
     quiz.SelectChoiceCommand.Execute(correctChoice);
     Check("answer is locked after submit", quiz.FeedbackText == feedbackBefore);
 
+    // Number-key selection: SelectByIndex drives the same submit path.
+    quiz.NextQuestionCommand.Execute(null);
+    var keyAnswerIdx = FindAnswer(quiz, bank);
+    Check("number key selects a valid choice", quiz.SelectByIndex(keyAnswerIdx));
+    Check("number key answer registers", quiz.HasAnswered && quiz.WasCorrect);
+    Check("number key rejects out-of-range index", !quiz.SelectByIndex(99));
+    Check("number key ignored after answering", !quiz.SelectByIndex(1));
+
+    quiz.NextQuestionCommand.Execute(null);
+    var wrongIdx = FindAnswer(quiz, bank) == 1 ? 2 : 1;
+    Check("number key wrong answer registers", quiz.SelectByIndex(wrongIdx) && !quiz.WasCorrect);
+    Check("number key marks wrong choice", quiz.Choices.Single(c => c.IsWrongChoice).Index == wrongIdx);
+
     // Filter to a single topic and confirm it is respected.
     var firstTopicSlug = bank.Topics[0].Slug;
     quiz.ApplyFilter(new QuestionFilter
