@@ -14,7 +14,7 @@ namespace nzart_quiz.Services;
 /// </summary>
 public sealed class StatsStore : IDisposable
 {
-    private const int SchemaVersion = 2;
+    private const int SchemaVersion = 3;
 
     private readonly SqliteConnection _connection;
 
@@ -81,7 +81,15 @@ public sealed class StatsStore : IDisposable
 
             CREATE INDEX IF NOT EXISTS idx_attempts_qid ON attempts(qid);
 
-            INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', '2');
+            CREATE TABLE IF NOT EXISTS exam_attempts (
+                id               INTEGER PRIMARY KEY AUTOINCREMENT,
+                ts               TEXT NOT NULL,
+                total            INTEGER NOT NULL,
+                correct          INTEGER NOT NULL,
+                duration_seconds INTEGER NOT NULL
+            );
+
+            INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', '3');
             """;
         cmd.ExecuteNonQuery();
 
@@ -91,6 +99,8 @@ public sealed class StatsStore : IDisposable
     /// <summary>
     /// Brings an older database up to the current schema. Databases created
     /// before skipping existed lack the 'skipped' columns; add them in place.
+    /// The exam_attempts table is created by the CREATE TABLE IF NOT EXISTS in
+    /// <see cref="Initialize"/>, so it needs no column changes here.
     /// </summary>
     private void Migrate()
     {
@@ -112,8 +122,8 @@ public sealed class StatsStore : IDisposable
 
         using var bump = _connection.CreateCommand();
         bump.CommandText =
-            "INSERT INTO meta(key, value) VALUES ('schema_version', '2') " +
-            "ON CONFLICT(key) DO UPDATE SET value = '2';";
+            "INSERT INTO meta(key, value) VALUES ('schema_version', '3') " +
+            "ON CONFLICT(key) DO UPDATE SET value = '3';";
         bump.ExecuteNonQuery();
     }
 
@@ -269,7 +279,7 @@ public sealed class StatsStore : IDisposable
         };
     }
 
-    /// <summary>Deletes all recorded statistics.</summary>
+    /// <summary>Deletes all recorded statistics, including exam attempts.</summary>
     public void Reset()
     {
         using var tx = _connection.BeginTransaction();
@@ -285,7 +295,52 @@ public sealed class StatsStore : IDisposable
             b.CommandText = "DELETE FROM question_stats;";
             b.ExecuteNonQuery();
         }
+        using (var c = _connection.CreateCommand())
+        {
+            c.Transaction = tx;
+            c.CommandText = "DELETE FROM exam_attempts;";
+            c.ExecuteNonQuery();
+        }
         tx.Commit();
+    }
+
+    /// <summary>Records a completed practice exam.</summary>
+    public void RecordExamAttempt(int total, int correct, TimeSpan duration)
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = """
+            INSERT INTO exam_attempts(ts, total, correct, duration_seconds)
+            VALUES ($ts, $total, $correct, $duration);
+            """;
+        cmd.Parameters.AddWithValue("$ts", DateTimeOffset.UtcNow.ToString("o"));
+        cmd.Parameters.AddWithValue("$total", total);
+        cmd.Parameters.AddWithValue("$correct", correct);
+        cmd.Parameters.AddWithValue("$duration", (long)Math.Round(duration.TotalSeconds));
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Returns recorded exam attempts, most recent first.</summary>
+    public IReadOnlyList<ExamAttempt> GetExamAttempts()
+    {
+        var result = new List<ExamAttempt>();
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = """
+            SELECT ts, total, correct, duration_seconds
+            FROM exam_attempts
+            ORDER BY id DESC;
+            """;
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            result.Add(new ExamAttempt
+            {
+                Timestamp = DateTimeOffset.Parse(reader.GetString(0)),
+                Total = reader.GetInt32(1),
+                Correct = reader.GetInt32(2),
+                Duration = TimeSpan.FromSeconds(reader.GetInt64(3)),
+            });
+        }
+        return result;
     }
 
     public void Dispose()

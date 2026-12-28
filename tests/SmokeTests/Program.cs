@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using nzart_quiz.Models;
 using nzart_quiz.Services;
 using nzart_quiz.ViewModels;
 
@@ -140,6 +141,68 @@ var pick2 = engine.Next(bank.Questions, new QuestionFilter(), avoidQid: pick1!.Q
 Check("next avoids immediate repeat", pick2 is not null && pick2.Qid != pick1.Qid);
 Check("next returns null for empty filter", engine.Next(bank.Questions,
     new QuestionFilter { TopicSlugs = new HashSet<string> { "does-not-exist" } }) is null);
+
+// --- exam building --------------------------------------------------------
+var examBuilder = new ExamBuilder(seed: 99);
+var paperQuestions = examBuilder.Build(bank);
+Check("exam has 60 questions", paperQuestions.Count == 60);
+Check("exam has no duplicate questions", paperQuestions.Select(q => q.Qid).Distinct().Count() == 60);
+Check("every topic is represented in the exam",
+    bank.Topics.All(t => paperQuestions.Any(q => q.TopicSlug == t.Slug)));
+Check("each topic contributes its weight",
+    bank.Topics.All(t => paperQuestions.Count(q => q.TopicSlug == t.Slug) == t.Weight));
+Check("exam contains only real bank questions",
+    paperQuestions.All(q => bank.Questions.Contains(q)));
+
+// The builder is deterministic for a fixed seed.
+var samePaper = new ExamBuilder(seed: 99).Build(bank);
+Check("exam build is deterministic for a seed",
+    paperQuestions.Select(q => q.Qid).SequenceEqual(samePaper.Select(q => q.Qid)));
+
+// --- exam paper scoring ---------------------------------------------------
+var paper = new ExamPaper(paperQuestions);
+Check("new paper has no answers", paper.AnsweredCount == 0 && paper.UnansweredCount == 60);
+Check("new paper scores zero", paper.Score == 0 && !paper.Passed);
+
+// Answer the first 45 correctly and leave the rest blank.
+for (var i = 0; i < 45; i++)
+    paper.SetAnswer(i, paperQuestions[i].Answer);
+Check("answered count tracks answers", paper.AnsweredCount == 45 && paper.UnansweredCount == 15);
+Check("score counts correct answers", paper.Score == 45);
+Check("45 of 60 is a pass", paper.Passed);
+
+// Change one answer to wrong, then clear it.
+paper.SetAnswer(0, paperQuestions[0].Answer == 1 ? 2 : 1);
+Check("changing an answer updates the score", paper.Score == 44);
+paper.SetAnswer(0, null);
+Check("clearing an answer updates the counts", paper.AnswerAt(0) is null && paper.AnsweredCount == 44);
+
+// Exactly the pass mark passes; one fewer does not.
+var boundary = new ExamPaper(paperQuestions);
+for (var i = 0; i < ExamRules.PassMark; i++)
+    boundary.SetAnswer(i, paperQuestions[i].Answer);
+Check("exactly the pass mark passes", boundary.Score == 40 && boundary.Passed);
+boundary.SetAnswer(0, null);
+Check("one below the pass mark fails", boundary.Score == 39 && !boundary.Passed);
+
+// --- exam attempt storage -------------------------------------------------
+using (var store = new StatsStore(dbPath))
+{
+    Check("no exam attempts recorded yet", store.GetExamAttempts().Count == 0);
+    store.RecordExamAttempt(total: 60, correct: 47, duration: TimeSpan.FromMinutes(38));
+    store.RecordExamAttempt(total: 60, correct: 33, duration: TimeSpan.FromMinutes(52));
+
+    var attempts = store.GetExamAttempts();
+    Check("two exam attempts recorded", attempts.Count == 2);
+    // Most recent first.
+    Check("most recent attempt is first", attempts[0].Correct == 33);
+    Check("attempt keeps its score", attempts[1].Correct == 47 && attempts[1].Total == 60);
+    Check("attempt keeps its duration", attempts[1].Duration == TimeSpan.FromMinutes(38));
+    Check("attempt pass flag follows the pass mark", attempts[1].Passed && !attempts[0].Passed);
+
+    store.Reset();
+    Check("reset clears exam attempts", store.GetExamAttempts().Count == 0);
+}
 
 // --- view-model answer flow ----------------------------------------------
 using (var store = new StatsStore(dbPath))
