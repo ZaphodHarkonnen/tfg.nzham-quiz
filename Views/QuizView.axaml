@@ -83,14 +83,10 @@
                                         Command="{Binding $parent[ItemsControl].DataContext.SelectChoiceCommand}"
                                         CommandParameter="{Binding}">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <TextBlock Text="{Binding Index, StringFormat='{}{0}.'}"
+                                        <TextBlock Text="{Binding Letter, StringFormat='{}{0})'}"
                                                    FontWeight="SemiBold"
                                                    VerticalAlignment="Top"
                                                    MinWidth="18" />
-                                        <TextBlock Text="{Binding Letter, StringFormat='{}{0})'}"
-                                                   FontWeight="SemiBold"
-                                                   Opacity="0.6"
-                                                   VerticalAlignment="Top" />
                                         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Button>
@@ -133,7 +129,7 @@
 
                 <TextBlock IsVisible="{Binding !HasAnswered}"
                            Opacity="0.55" FontSize="12"
-                           Text="Press a number key (1–4) to answer, press S to skip, or click a choice." />
+                           Text="Press a letter key to answer, press S to skip, or click a choice." />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

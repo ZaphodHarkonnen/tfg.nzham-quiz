@@ -40,11 +40,11 @@ answers.
 There are two ways to answer:
 
 - **Click an answer** with your mouse, or
-- **Press a number key** on your keyboard.
+- **Press a key** on your keyboard: the letter shown next to each answer, or the
+  matching number. If you think the third answer is correct, press **c** or
+  **3**. This is quicker than using the mouse once you get used to it.
 
-The four answers are numbered 1, 2, 3 and 4 on the screen. If you think the
-third answer is correct, press the **3** key. This is quicker than using the
-mouse once you get used to it.
+The four answers are labelled a, b, c and d on the screen.
 
 Some questions show a picture, such as a drawing of a circuit or an antenna.
 Look at the picture before you choose your answer.
@@ -105,6 +105,7 @@ The program will not show you the same question twice in a row.
 
 | Key | What it does |
 | --- | --- |
+| **a**, **b**, **c**, **d** | Choose the answer with that letter |
 | **1**, **2**, **3**, **4** | Choose the answer with that number |
 | **S** | Skip the current question and show the correct answer |
 | **Enter** or **Space** | Go to the next question (after you have answered or skipped) |

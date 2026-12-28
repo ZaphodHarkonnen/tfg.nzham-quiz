@@ -38,8 +38,8 @@ separately.
 - **Skip a question** — pass on a question you do not know; the correct answer is
   still shown, and the skip is recorded separately from a wrong answer so it does
   not lower your success rate.
-- **Keyboard shortcuts** — number keys pick an answer, **S** skips, and
-  **Enter**/**Space** moves to the next question.
+- **Keyboard shortcuts** — letter keys (**a**–**d**) or number keys pick an
+  answer, **S** skips, and **Enter**/**Space** moves to the next question.
 - **Next question** — loads another random question, avoiding an immediate repeat.
 - **Statistics** — per question and per topic: number correct, wrong and skipped,
   success rate, and last-seen date. Stored in SQLite and kept between runs.

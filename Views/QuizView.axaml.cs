@@ -59,7 +59,8 @@ public partial class QuizView : UserControl
         if (DataContext is not QuizViewModel vm)
             return;
 
-        // Number keys 1..9 (top row and numpad) select the matching choice.
+        // Number keys 1..9 (top row and numpad) or letter keys A..F select the
+        // matching choice.
         var index = KeyToChoiceIndex(e.Key);
         if (index is not null)
         {
@@ -89,6 +90,7 @@ public partial class QuizView : UserControl
 
     private static int? KeyToChoiceIndex(Key key) => key switch
     {
+        // Number keys (top row and numpad).
         Key.D1 or Key.NumPad1 => 1,
         Key.D2 or Key.NumPad2 => 2,
         Key.D3 or Key.NumPad3 => 3,
@@ -98,6 +100,13 @@ public partial class QuizView : UserControl
         Key.D7 or Key.NumPad7 => 7,
         Key.D8 or Key.NumPad8 => 8,
         Key.D9 or Key.NumPad9 => 9,
+        // Letter keys matching the answer labels (a, b, c ...).
+        Key.A => 1,
+        Key.B => 2,
+        Key.C => 3,
+        Key.D => 4,
+        Key.E => 5,
+        Key.F => 6,
         _ => null,
     };
 }
