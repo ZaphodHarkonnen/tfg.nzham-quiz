@@ -45,6 +45,10 @@
             <Setter Property="Foreground" Value="#EF4444" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
+        <Style Selector="TextBlock.feedback-skipped">
+            <Setter Property="Foreground" Value="#D97706" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
     </UserControl.Styles>
 
     <ScrollViewer>
@@ -103,7 +107,8 @@
                         <TextBlock Text="{Binding FeedbackText}"
                                    TextWrapping="Wrap"
                                    Classes.feedback-correct="{Binding WasCorrect}"
-                                   Classes.feedback-wrong="{Binding !WasCorrect}" />
+                                   Classes.feedback-wrong="{Binding !WasCorrect}"
+                                   Classes.feedback-skipped="{Binding WasSkipped}" />
                         <TextBlock Text="{Binding PerQuestionStatText}"
                                    FontSize="12" Opacity="0.75"
                                    IsVisible="{Binding PerQuestionStatText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -111,6 +116,9 @@
                 </Border>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button Content="Skip this question (S)"
+                            Command="{Binding SkipQuestionCommand}"
+                            IsEnabled="{Binding !HasAnswered}" />
                     <Button Content="Next question ▶"
                             Command="{Binding NextQuestionCommand}"
                             IsEnabled="{Binding HasAnswered}"
@@ -125,7 +133,7 @@
 
                 <TextBlock IsVisible="{Binding !HasAnswered}"
                            Opacity="0.55" FontSize="12"
-                           Text="Press a number key (1–4) to answer, or click a choice." />
+                           Text="Press a number key (1–4) to answer, press S to skip, or click a choice." />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

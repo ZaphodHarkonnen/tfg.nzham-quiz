@@ -15,8 +15,13 @@ were considered before settling on Avalonia.
   questions in the bank.
 - **Instant feedback** — after you answer, the correct choice is highlighted and
   named; if you were wrong, the answer you gave is marked too.
+- **Skip a question** — pass on a question you do not know; the correct answer is
+  still shown, and the skip is recorded separately from a wrong answer so it does
+  not lower your success rate.
+- **Keyboard shortcuts** — number keys pick an answer, **S** skips, and
+  **Enter**/**Space** moves to the next question.
 - **Next question** — loads another random question, avoiding an immediate repeat.
-- **Statistics** — per question and per topic: number correct, number wrong,
+- **Statistics** — per question and per topic: number correct, wrong and skipped,
   success rate, and last-seen date. Stored in SQLite and kept between runs.
 - **Focus filters** — restrict questions to a single topic, and/or show only
   questions you have not answered yet.
@@ -25,10 +30,17 @@ were considered before settling on Avalonia.
 The "focus on a section" feature was a stated future improvement; it is already
 implemented in the filter bar and the underlying `QuestionFilter` type.
 
+## Documentation
+
+- [User guide](docs/user-guide.md) — how to use the application, written for
+  non-technical readers.
+- [Framework options](docs/framework-options.md) — the GUI stacks considered and
+  why Avalonia was chosen.
+
 ## Screens
 
 - **Quiz** — topic, question, image (when present), selectable choices, feedback,
-  and a *Next question* button.
+  a *Skip this question* button, and a *Next question* button.
 - **Statistics** — an overall summary plus two tables: by question and by topic.
   Includes a *Reset all statistics* action (with confirmation).
 
@@ -110,8 +122,9 @@ Statistics live in a SQLite database at:
 ```
 
 (respecting `XDG_DATA_HOME`). Delete this file, or use *Reset all statistics*, to
-start again. The schema keeps a running per-question total plus an append-only
-attempt log, leaving room for future analytics.
+start again. The schema keeps a running per-question total (correct, wrong and
+skipped) plus an append-only attempt log, leaving room for future analytics.
+Databases created by earlier versions are upgraded in place on first open.
 
 ## License
 

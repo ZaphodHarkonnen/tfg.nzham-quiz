@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using nzart_quiz.ViewModels;
 
 namespace nzart_quiz.Views;
@@ -11,7 +12,7 @@ public partial class QuizView : UserControl
         InitializeComponent();
         // Handle keys at the control level so a number press answers the
         // current question regardless of which child has focus.
-        AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
@@ -24,6 +25,14 @@ public partial class QuizView : UserControl
         if (index is not null)
         {
             if (vm.SelectByIndex(index.Value))
+                e.Handled = true;
+            return;
+        }
+
+        // "S" skips the current question.
+        if (e.Key == Key.S)
+        {
+            if (vm.Skip())
                 e.Handled = true;
             return;
         }

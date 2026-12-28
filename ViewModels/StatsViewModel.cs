@@ -12,10 +12,11 @@ public sealed class QuestionStatRow
     public required string Question { get; init; }
     public required int Correct { get; init; }
     public required int Wrong { get; init; }
+    public required int Skipped { get; init; }
     public required string SuccessRate { get; init; }
     public required string LastSeen { get; init; }
 
-    /// <summary>Numeric success rate in [0,1]; -1 when never attempted (for sorting).</summary>
+    /// <summary>Numeric success rate in [0,1]; -1 when never answered (for sorting).</summary>
     public required double SuccessRateValue { get; init; }
 }
 
@@ -25,6 +26,7 @@ public sealed class TopicStatRow
     public required string Topic { get; init; }
     public required int Correct { get; init; }
     public required int Wrong { get; init; }
+    public required int Skipped { get; init; }
     public required string SuccessRate { get; init; }
     public required int QuestionsAttempted { get; init; }
     public required int QuestionsTotal { get; init; }
@@ -71,7 +73,8 @@ public partial class StatsViewModel : ViewModelBase
 
         OverallSummaryText = overall.Attempts == 0
             ? "No questions answered yet."
-            : $"{overall.Attempts} attempts · {overall.Correct} correct · {overall.Wrong} wrong · " +
+            : $"{overall.Answered} answered ({overall.Correct} correct, {overall.Wrong} wrong) · " +
+              $"{overall.Skipped} skipped · " +
               $"{overall.QuestionsAttempted} of {_bank.Questions.Count} questions seen · " +
               $"success rate {FormatRate(overall.SuccessRate)}";
 
@@ -85,6 +88,7 @@ public partial class StatsViewModel : ViewModelBase
                 Question = q.Prompt,
                 Correct = s?.Correct ?? 0,
                 Wrong = s?.Wrong ?? 0,
+                Skipped = s?.Skipped ?? 0,
                 SuccessRate = FormatRate(s?.SuccessRate),
                 SuccessRateValue = s?.SuccessRate ?? -1,
                 LastSeen = s?.LastSeen is { } ts ? ts.ToLocalTime().ToString("yyyy-MM-dd HH:mm") : "—",
@@ -101,6 +105,7 @@ public partial class StatsViewModel : ViewModelBase
 
             var correct = 0;
             var wrong = 0;
+            var skipped = 0;
             var attempted = 0;
             foreach (var qid in topicQids)
             {
@@ -108,15 +113,18 @@ public partial class StatsViewModel : ViewModelBase
                     continue;
                 correct += s.Correct;
                 wrong += s.Wrong;
+                skipped += s.Skipped;
                 attempted++;
             }
 
-            var rate = correct + wrong == 0 ? (double?)null : (double)correct / (correct + wrong);
+            var answered = correct + wrong;
+            var rate = answered == 0 ? (double?)null : (double)correct / answered;
             TopicRows.Add(new TopicStatRow
             {
                 Topic = topic.Name,
                 Correct = correct,
                 Wrong = wrong,
+                Skipped = skipped,
                 SuccessRate = FormatRate(rate),
                 QuestionsAttempted = attempted,
                 QuestionsTotal = topic.QuestionCount,

@@ -35,27 +35,29 @@
             <TabItem Header="By question">
                 <DockPanel>
                     <!-- Column headers -->
-                    <Grid DockPanel.Dock="Top" ColumnDefinitions="170,*,80,70,80,140"
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="170,*,80,70,70,80,140"
                           Margin="8,6" IsHitTestVisible="False">
                         <TextBlock Grid.Column="0" Text="Topic" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="1" Text="Question" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="2" Text="Correct" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="3" Text="Wrong" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="4" Text="Success" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="5" Text="Last seen" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="Skipped" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="5" Text="Success" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="6" Text="Last seen" FontWeight="SemiBold" />
                     </Grid>
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding Rows}"
                                       HorizontalAlignment="Stretch">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="vm:QuestionStatRow">
-                                    <Grid ColumnDefinitions="170,*,80,70,80,140" Margin="8,3">
+                                    <Grid ColumnDefinitions="170,*,80,70,70,80,140" Margin="8,3">
                                         <TextBlock Grid.Column="0" Text="{Binding Topic}" TextTrimming="CharacterEllipsis" ClipToBounds="True" />
                                         <TextBlock Grid.Column="1" Text="{Binding Question}" TextTrimming="CharacterEllipsis" ClipToBounds="True" Margin="0,0,8,0" />
                                         <TextBlock Grid.Column="2" Text="{Binding Correct}" />
                                         <TextBlock Grid.Column="3" Text="{Binding Wrong}" />
-                                        <TextBlock Grid.Column="4" Text="{Binding SuccessRate}" />
-                                        <TextBlock Grid.Column="5" Text="{Binding LastSeen}" />
+                                        <TextBlock Grid.Column="4" Text="{Binding Skipped}" />
+                                        <TextBlock Grid.Column="5" Text="{Binding SuccessRate}" />
+                                        <TextBlock Grid.Column="6" Text="{Binding LastSeen}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -65,27 +67,29 @@
             </TabItem>
             <TabItem Header="By topic">
                 <DockPanel>
-                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,100,80,80,70,90"
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,100,80,80,70,70,90"
                           Margin="8,6" IsHitTestVisible="False">
                         <TextBlock Grid.Column="0" Text="Topic" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="1" Text="Attempted" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="2" Text="Total" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="3" Text="Correct" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="4" Text="Wrong" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="5" Text="Success" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="5" Text="Skipped" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="6" Text="Success" FontWeight="SemiBold" />
                     </Grid>
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding TopicRows}"
                                       HorizontalAlignment="Stretch">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="vm:TopicStatRow">
-                                    <Grid ColumnDefinitions="*,100,80,80,70,90" Margin="8,3">
+                                    <Grid ColumnDefinitions="*,100,80,80,70,70,90" Margin="8,3">
                                         <TextBlock Grid.Column="0" Text="{Binding Topic}" TextTrimming="CharacterEllipsis" ClipToBounds="True" Margin="0,0,8,0" />
                                         <TextBlock Grid.Column="1" Text="{Binding QuestionsAttempted}" />
                                         <TextBlock Grid.Column="2" Text="{Binding QuestionsTotal}" />
                                         <TextBlock Grid.Column="3" Text="{Binding Correct}" />
                                         <TextBlock Grid.Column="4" Text="{Binding Wrong}" />
-                                        <TextBlock Grid.Column="5" Text="{Binding SuccessRate}" />
+                                        <TextBlock Grid.Column="5" Text="{Binding Skipped}" />
+                                        <TextBlock Grid.Column="6" Text="{Binding SuccessRate}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

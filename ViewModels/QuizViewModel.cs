@@ -79,6 +79,10 @@ public partial class QuizViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool WasCorrect { get; set; }
 
+    /// <summary>True when the current question was skipped rather than answered.</summary>
+    [ObservableProperty]
+    public partial bool WasSkipped { get; set; }
+
     [ObservableProperty]
     public partial string FeedbackText { get; set; } = "";
 
@@ -125,6 +129,43 @@ public partial class QuizViewModel : ViewModelBase
     [RelayCommand]
     private void NextQuestion() => LoadNextQuestion();
 
+    /// <summary>Skips the current question; used by the Skip button.</summary>
+    [RelayCommand]
+    private void SkipQuestion() => Skip();
+
+    /// <summary>
+    /// Skips the current question without answering it. The correct answer is
+    /// revealed so the question still teaches something, and the skip is
+    /// recorded separately from a wrong answer.
+    /// Returns false when there is nothing to skip.
+    /// </summary>
+    public bool Skip()
+    {
+        if (_current is null || !_awaitingAnswer)
+            return false;
+
+        _awaitingAnswer = false;
+        HasAnswered = true;
+        WasCorrect = false;
+        WasSkipped = true;
+
+        _store.RecordSkip(_current.Qid);
+
+        foreach (var c in Choices)
+            c.IsCorrectChoice = c.Index == _current.Answer;
+
+        FeedbackText =
+            $"Skipped — correct answer: {_current.Answer}. {_current.CorrectChoice}";
+
+        var stat = _store.GetAllStats().TryGetValue(_current.Qid, out var s) ? s : null;
+        PerQuestionStatText = stat is null
+            ? ""
+            : $"This question: {stat.Correct} correct / {stat.Wrong} wrong / {stat.Skipped} skipped" +
+              (stat.SuccessRate is { } r ? $" ({r:P0})" : "");
+
+        return true;
+    }
+
     /// <summary>Applies a new filter and immediately loads a matching question.</summary>
     public void ApplyFilter(QuestionFilter filter)
     {
@@ -143,6 +184,7 @@ public partial class QuizViewModel : ViewModelBase
 
         _awaitingAnswer = false;
         HasAnswered = true;
+        WasSkipped = false;
 
         WasCorrect = chosen.Index == _current.Answer;
         _store.RecordAttempt(_current.Qid, chosen.Index, WasCorrect);
@@ -161,6 +203,7 @@ public partial class QuizViewModel : ViewModelBase
         PerQuestionStatText = stat is null
             ? ""
             : $"This question: {stat.Correct} correct / {stat.Wrong} wrong" +
+              (stat.Skipped > 0 ? $" / {stat.Skipped} skipped" : "") +
               (stat.SuccessRate is { } r ? $" ({r:P0})" : "");
     }
 
@@ -172,6 +215,7 @@ public partial class QuizViewModel : ViewModelBase
         Choices.Clear();
         HasAnswered = false;
         WasCorrect = false;
+        WasSkipped = false;
         FeedbackText = "";
         PerQuestionStatText = "";
         _awaitingAnswer = true;

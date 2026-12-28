@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using nzart_quiz.Services;
 using nzart_quiz.ViewModels;
 
@@ -40,17 +41,63 @@ using (var store = new StatsStore(dbPath))
     Check("wrong count = 1", s.Wrong == 1);
     Check("success rate ≈ 0.667", Math.Abs((s.SuccessRate ?? 0) - 2.0 / 3.0) < 1e-9);
 
+    // skips are tracked separately and do not affect the success rate
+    store.RecordSkip(q.Qid);
+    var afterSkip = store.GetAllStats()[q.Qid];
+    Check("skip count = 1", afterSkip.Skipped == 1);
+    Check("skip does not change correct/wrong", afterSkip.Correct == 2 && afterSkip.Wrong == 1);
+    Check("skip does not change success rate", Math.Abs((afterSkip.SuccessRate ?? 0) - 2.0 / 3.0) < 1e-9);
+    Check("skip counts as an attempt", afterSkip.Attempts == 4 && afterSkip.Answered == 3);
+
     var overall = store.GetOverallSummary();
-    Check("overall attempts = 3", overall.Attempts == 3);
+    Check("overall attempts includes skips = 4", overall.Attempts == 4);
+    Check("overall answered excludes skips = 3", overall.Answered == 3);
     Check("overall correct = 2", overall.Correct == 2);
+    Check("overall skipped = 1", overall.Skipped == 1);
 
     // persistence across reopen
     store.Dispose();
     using var reopened = new StatsStore(dbPath);
     Check("stats persist after reopen", reopened.GetAllStats()[q.Qid].Correct == 2);
+    Check("skips persist after reopen", reopened.GetAllStats()[q.Qid].Skipped == 1);
 
     reopened.Reset();
     Check("reset clears stats", reopened.GetOverallSummary().Attempts == 0);
+}
+
+// --- schema migration from v1 (pre-skip) to v2 ----------------------------
+{
+    var legacyPath = Path.Combine(Path.GetTempPath(), $"nzart-quiz-legacy-{Guid.NewGuid():N}.db");
+    using (var legacy = new SqliteConnection(new SqliteConnectionStringBuilder
+    {
+        DataSource = legacyPath,
+        Mode = SqliteOpenMode.ReadWriteCreate,
+    }.ToString()))
+    {
+        legacy.Open();
+        using var create = legacy.CreateCommand();
+        create.CommandText = """
+            CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            CREATE TABLE question_stats (
+                qid TEXT PRIMARY KEY, correct INTEGER NOT NULL DEFAULT 0,
+                wrong INTEGER NOT NULL DEFAULT 0, last_seen TEXT, last_result INTEGER);
+            CREATE TABLE attempts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, qid TEXT NOT NULL,
+                ts TEXT NOT NULL, chosen INTEGER NOT NULL, correct INTEGER NOT NULL);
+            INSERT INTO meta(key, value) VALUES ('schema_version', '1');
+            INSERT INTO question_stats(qid, correct, wrong, last_seen, last_result)
+                VALUES ('regulations-1', 5, 2, '2026-01-01T00:00:00+00:00', 1);
+            """;
+        create.ExecuteNonQuery();
+    }
+
+    using var migrated = new StatsStore(legacyPath);
+    var migratedStat = migrated.GetAllStats()["regulations-1"];
+    Check("migration keeps existing data", migratedStat.Correct == 5 && migratedStat.Wrong == 2);
+    Check("migration adds skipped column defaulting to 0", migratedStat.Skipped == 0);
+    migrated.RecordSkip("regulations-1");
+    Check("skip works on a migrated database", migrated.GetAllStats()["regulations-1"].Skipped == 1);
+    File.Delete(legacyPath);
 }
 
 // --- quiz engine ----------------------------------------------------------
@@ -125,6 +172,30 @@ using (var store = new StatsStore(dbPath))
     var wrongIdx = FindAnswer(quiz, bank) == 1 ? 2 : 1;
     Check("number key wrong answer registers", quiz.SelectByIndex(wrongIdx) && !quiz.WasCorrect);
     Check("number key marks wrong choice", quiz.Choices.Single(c => c.IsWrongChoice).Index == wrongIdx);
+
+    // Skipping: reveals the answer, marks the question seen, counts as a skip.
+    quiz.NextQuestionCommand.Execute(null);
+    var skippedQid = FindQid(bank, quiz.QuestionText);
+    var skippedAnswerIdx = FindAnswer(quiz, bank);
+    Check("skip succeeds on an unanswered question", quiz.Skip());
+    Check("skip marks the question as answered state", quiz.HasAnswered);
+    Check("skip is not counted as correct", !quiz.WasCorrect);
+    Check("skip is flagged as skipped", quiz.WasSkipped);
+    Check("skip reveals the correct answer", quiz.Choices.Single(c => c.IsCorrectChoice).Index == skippedAnswerIdx);
+    Check("skip feedback says Skipped", quiz.FeedbackText.StartsWith("Skipped"));
+    Check("skip is not shown as wrong", quiz.Choices.All(c => !c.IsWrongChoice));
+    Check("skip records a skip in the store", store.GetAllStats()[skippedQid].Skipped == 1);
+    Check("skip does not record a wrong answer", store.GetAllStats()[skippedQid].Wrong == 0);
+    Check("skip cannot be repeated", !quiz.Skip());
+    Check("skip ignored after answering", !quiz.Skip());
+
+    // A skipped question still counts as seen for the unseen-only filter.
+    var skippedSeen = store.GetAllStats().Keys.ToHashSet(StringComparer.Ordinal);
+    Check("skipped question counts as seen", skippedSeen.Contains(skippedQid));
+
+    // Next clears the skipped flag.
+    quiz.NextQuestionCommand.Execute(null);
+    Check("next clears the skipped flag", !quiz.WasSkipped && !quiz.HasAnswered);
 
     // Filter to a single topic and confirm it is respected.
     var firstTopicSlug = bank.Topics[0].Slug;
