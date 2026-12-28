@@ -88,6 +88,22 @@ Two details matter when working with the data:
   everything on a global id of the form `<topic-slug>-<id>` (for example
   `regulations-3`). Never key statistics on the local `id`.
 
+## The practice exam
+
+The practice exam (`Services/ExamBuilder.cs`) draws a random sample of
+`Topic.Weight` questions from each topic, then shuffles them. Because the 30
+topic weights sum to 60, every paper has exactly 60 questions and every topic is
+represented. This matches the rule used by the printable paper generator in the
+[nzham-exam-prep](https://github.com/ZL2ST/nzham-exam-prep) project.
+
+`Models/ExamPaper.cs` holds the questions and the answers chosen so far, and
+knows its score and whether it passed. The pass mark is `ExamRules.PassMark`
+(40 of 60).
+
+When an exam is submitted, each answer is recorded against the normal
+per-question statistics (blank answers count as skips), and the score and
+duration are added to the `exam_attempts` table for the statistics screen.
+
 ## Statistics storage
 
 Statistics live in a SQLite database at:
@@ -98,10 +114,10 @@ Statistics live in a SQLite database at:
 
 (respecting `XDG_DATA_HOME`). Deleting the file, or using *Reset all statistics*,
 starts again. The schema keeps a running per-question total (correct, wrong and
-skipped) plus an append-only attempt log, leaving room for future analytics.
-Databases created by earlier versions are upgraded in place on first open, so do
-not drop user data when the schema changes — bump the schema version and add a
-migration.
+skipped), an append-only attempt log, and a record of completed practice exams
+(`exam_attempts`). Databases created by earlier versions are upgraded in place on
+first open, so do not drop user data when the schema changes — bump the schema
+version and add a migration.
 
 ## Packaging and releases
 

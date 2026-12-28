@@ -124,6 +124,42 @@ You can also do everything with the mouse if you prefer.
 
 ---
 
+## Taking a practice exam
+
+The everyday practice described above shows you questions one at a time and
+tells you straight away if you were right. A **practice exam** is different: it
+is a fixed set of 60 questions, like the real exam, and it does not show any
+answers until you have finished.
+
+To start one, click **Practice exam** at the top of the window. The first screen
+explains the rules and has a **Start exam** button.
+
+![The practice exam start screen, explaining the rules](images/exam-start.png)
+
+During the exam you see one question at a time. The heading shows which question
+you are on, such as "Question 12 of 60".
+
+![A practice exam question, showing the question number and the four answers](images/exam-question.png)
+
+- To answer, click an answer or press its letter or number key.
+- Use **Next** and **Previous** to move between questions.
+- You can change an answer as often as you like, and **Clear answer** removes the
+  one you chose. Nothing is marked right or wrong yet.
+- When you are ready, click **Submit exam**. If any questions are still blank,
+  the program checks that you meant to leave them.
+
+You need **40 correct answers out of 60** to pass.
+
+After you submit, the program shows your score and a **Review** of every
+question, with your answer and the correct one, so you can see where you went
+wrong. From there you can **Retry this exam** (the same questions), **New exam**
+(a fresh set), or **Return to practice**.
+
+Your exam answers also count towards your overall statistics, and each exam you
+finish is added to the history on the **Statistics** screen.
+
+---
+
 ## Focusing on one topic
 
 Above the question there is a strip of controls that let you choose which
@@ -156,18 +192,20 @@ At the top you will see a short summary:
 - Your **success rate**, which is the share of answered questions you got right.
   A skipped question does not count here, because you did not answer it.
 
-Below the summary there are two tables.
+Below the summary there are three tabs.
 
 - **By question** shows every question, with how many times you got it right,
   wrong, and skipped, plus your success rate for that question. Use this to spot
   the questions that need more work.
 - **By topic** adds up the same information for each topic, so you can see which
   parts of the subject you are strongest and weakest in.
+- **Practice exams** lists each practice exam you have finished, with the score,
+  the percentage, how long it took, and whether it was a pass.
 
 ![The Statistics screen showing a summary and a table of results for each topic](images/statistics-by-topic.png)
 
-Click **Statistics** and then **Quiz** at the top to swap between the two
-screens at any time.
+Click **Practice**, **Practice exam** or **Statistics** at the top to swap
+between the screens at any time.
 
 ---
 

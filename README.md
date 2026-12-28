@@ -19,6 +19,9 @@ Built with C# / .NET 10 and Avalonia UI.
 - **Statistics** per question and per topic, kept between runs.
 - **Focus filters** — practise a single topic, or only questions you have not
   seen yet.
+- **Practice exam** — a 60-question paper in the same proportions as the real
+  exam, marked at the end against the 40-of-60 pass mark, with a review of every
+  answer.
 
 ## Getting started
 

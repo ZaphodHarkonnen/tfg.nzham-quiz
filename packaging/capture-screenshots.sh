@@ -146,6 +146,14 @@ click_button 110
 shot "quiz-skipped.png"
 stop_app
 
+echo ">> Practice exam"
+start_app
+click_at 738 30     # the "Practice exam" button in the navigation bar
+shot "exam-start.png"
+click_at 72 229     # the "Start exam" button
+shot "exam-question.png"
+stop_app
+
 # --- statistics -----------------------------------------------------------
 
 echo ">> Statistics"
