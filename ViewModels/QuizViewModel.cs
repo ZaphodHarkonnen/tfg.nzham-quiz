@@ -62,9 +62,9 @@ public partial class QuizViewModel : ViewModelBase
     [ObservableProperty]
     public partial string QuestionText { get; set; } = "";
 
-    /// <summary>Absolute path to the figure image, or null when the question has none.</summary>
+    /// <summary>Figure image for the current question as encoded bytes, or null.</summary>
     [ObservableProperty]
-    public partial string? ImagePath { get; set; }
+    public partial byte[]? ImageBytes { get; set; }
 
     [ObservableProperty]
     public partial bool HasImage { get; set; }
@@ -226,7 +226,7 @@ public partial class QuizViewModel : ViewModelBase
             IsEmpty = true;
             TopicName = "";
             QuestionText = "";
-            ImagePath = null;
+            ImageBytes = null;
             HasImage = false;
             ProgressText = "No questions match the current filter.";
             return;
@@ -237,17 +237,7 @@ public partial class QuizViewModel : ViewModelBase
         TopicName = next.TopicName;
         QuestionText = next.Prompt;
 
-        if (next.Img is not null)
-        {
-            var path = PathResolver.ResolveImage(next.Img);
-            ImagePath = path;
-            HasImage = File.Exists(path);
-        }
-        else
-        {
-            ImagePath = null;
-            HasImage = false;
-        }
+        ImageBytes = LoadImage(next.Img);
 
         for (var i = 0; i < next.Choices.Count; i++)
         {
@@ -261,5 +251,32 @@ public partial class QuizViewModel : ViewModelBase
 
         var eligible = _engine.Eligible(_bank.Questions, Filter).Count;
         ProgressText = $"{eligible} question{(eligible == 1 ? "" : "s")} available in the current filter";
+    }
+
+    /// <summary>
+    /// Loads a figure image from embedded resources (or a file on disk as a
+    /// fallback) as encoded bytes. Returns null when the question has no figure
+    /// or the figure cannot be read. Also updates <see cref="HasImage"/>.
+    /// </summary>
+    private byte[]? LoadImage(string? fileName)
+    {
+        if (fileName is null)
+        {
+            HasImage = false;
+            return null;
+        }
+
+        try
+        {
+            var bytes = PathResolver.ReadImage(fileName);
+            HasImage = bytes is not null;
+            return bytes;
+        }
+        catch (Exception)
+        {
+            // A missing or unreadable figure should never break the quiz.
+            HasImage = false;
+            return null;
+        }
     }
 }

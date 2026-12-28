@@ -20,7 +20,16 @@
     <Compile Include="../../ViewModels/**/*.cs" />
   </ItemGroup>
 
-  <!-- Copy the question bank and figures so tests read the same data the app ships. -->
+  <!--
+    Embed the same resources the app embeds, so tests exercise the embedded
+    resource path (EmbeddedResources) exactly as the shipped binary does.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/nzart.json" LogicalName="nzart_quiz.Resources.data.nzart.json" />
+    <EmbeddedResource Include="../../images/*.jpg" LogicalName="nzart_quiz.Resources.images.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Also copy the files so file-based fallbacks still work. -->
   <ItemGroup>
     <Content Include="../../data/**" Link="data/%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />

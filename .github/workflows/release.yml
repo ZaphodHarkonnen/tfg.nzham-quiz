@@ -1,0 +1,161 @@
+name: Release
+
+# Build Linux and Windows installers and publish them as assets on a GitHub
+# Release. Triggered by pushing a version tag such as v1.0.0, or manually.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (without leading v). Defaults to a dev version.'
+        required: false
+        default: '0.0.0-dev'
+
+# The default GITHUB_TOKEN is enough to create a release in this repository.
+permissions:
+  contents: write
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  build-linux:
+    name: Build Linux installers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Determine version
+        id: ver
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ github.event.inputs.version || '0.0.0-dev' }}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Run tests
+        run: dotnet run --project tests/SmokeTests -c Release
+
+      - name: Build .deb package
+        run: ./packaging/build-deb.sh "${{ steps.ver.outputs.version }}" linux-x64
+
+      - name: Build portable tar.gz
+        run: |
+          cd artifacts/publish-linux-x64
+          tar -czf "../nzart-quiz_${{ steps.ver.outputs.version }}_linux-x64.tar.gz" .
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            artifacts/*.deb
+            artifacts/*.tar.gz
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Determine version
+        id: ver
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ github.event.inputs.version || '0.0.0-dev' }}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Windows build
+        run: >
+          dotnet publish nzart-quiz.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -p:Version=${{ steps.ver.outputs.version }}
+          -o artifacts/publish-win-x64
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" `
+            "/DAppVersion=${{ steps.ver.outputs.version }}" `
+            "/DPublishDir=artifacts\publish-win-x64" `
+            "packaging\installer.iss"
+
+      - name: Build portable zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "artifacts\publish-win-x64\*" `
+            -DestinationPath "artifacts\nzart-quiz_${{ steps.ver.outputs.version }}_win-x64.zip" `
+            -Force
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          path: |
+            artifacts/*setup.exe
+            artifacts/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [build-linux, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine version
+        id: ver
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ github.event.inputs.version || '0.0.0-dev' }}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -la dist
+
+      - name: Create or update release
+        uses: softprops/action-gh-release@v2
+        with:
+          # For a manual run this creates the tag; for a tag push it updates it.
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: ${{ steps.ver.outputs.tag }}
+          generate_release_notes: true
+          files: dist/**
+          fail_on_unmatched_files: false
+          draft: false
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}

@@ -21,8 +21,7 @@ public partial class App : Application
             try
             {
                 var args = desktop.Args ?? Array.Empty<string>();
-                var dataPath = ResolveDataPath(args);
-                var bank = QuestionBankLoader.Load(dataPath);
+                var bank = LoadQuestionBank(args);
                 var store = new StatsStore(StatsStore.DefaultDatabasePath());
 
                 var vm = new MainViewModel(bank, store);
@@ -54,5 +53,27 @@ public partial class App : Application
 
         // Fall back to the source tree when run straight from the repo.
         return Path.Combine(PathResolver.AppDirectory, "data", "nzart.json");
+    }
+
+    /// <summary>
+    /// Loads the question bank, preferring the compiled-in copy so an installed
+    /// build needs no data files, and falling back to a file for overrides.
+    /// </summary>
+    private static QuestionBank LoadQuestionBank(string[] args)
+    {
+        // An explicit argument always wins, so users can point at their own data.
+        if (args.Length > 0 && !args[0].StartsWith('-') && File.Exists(args[0]))
+            return QuestionBankLoader.Load(Path.GetFullPath(args[0]));
+
+        var embedded = EmbeddedResources.OpenQuestionBank();
+        if (embedded is not null)
+        {
+            using (embedded)
+            {
+                return QuestionBankLoader.Load(embedded, "embedded question bank");
+            }
+        }
+
+        return QuestionBankLoader.Load(ResolveDataPath(args));
     }
 }

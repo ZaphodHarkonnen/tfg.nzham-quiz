@@ -2,6 +2,9 @@
 bin/
 obj/
 
+# Packaging output
+artifacts/
+
 # Rider / VS / VS Code
 .idea/
 .vs/

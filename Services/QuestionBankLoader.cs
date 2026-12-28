@@ -23,19 +23,32 @@ public static class QuestionBankLoader
         if (!File.Exists(path))
             throw new QuestionBankException($"Question bank not found: {path}");
 
+        using var stream = File.OpenRead(path);
+        return Load(stream, path);
+    }
+
+    /// <summary>Loads the question bank from an already-open stream.</summary>
+    /// <param name="stream">Stream containing the JSON question bank.</param>
+    /// <param name="sourceName">A human-readable name for error messages.</param>
+    public static QuestionBank Load(Stream stream, string sourceName)
+    {
         Root? root;
         try
         {
-            using var stream = File.OpenRead(path);
             root = JsonSerializer.Deserialize<Root>(stream, JsonOptions);
         }
         catch (JsonException ex)
         {
-            throw new QuestionBankException($"Could not parse '{path}': {ex.Message}");
+            throw new QuestionBankException($"Could not parse '{sourceName}': {ex.Message}");
         }
 
+        return Build(root, sourceName);
+    }
+
+    private static QuestionBank Build(Root? root, string sourceName)
+    {
         if (root?.QuestionBank is null || root.QuestionBank.Count == 0)
-            throw new QuestionBankException($"'{path}' contains no topics.");
+            throw new QuestionBankException($"'{sourceName}' contains no topics.");
 
         var questions = new List<Question>();
         var topics = new List<Topic>();
@@ -92,11 +105,11 @@ public static class QuestionBankLoader
         }
 
         if (questions.Count == 0)
-            throw new QuestionBankException($"'{path}' contains no questions.");
+            throw new QuestionBankException($"'{sourceName}' contains no questions.");
 
         return new QuestionBank
         {
-            SourcePath = path,
+            SourcePath = sourceName,
             Topics = topics,
             Questions = questions,
         };

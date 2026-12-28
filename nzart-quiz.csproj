@@ -5,15 +5,36 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+
+    <!-- Version is overridden by the release pipeline from the git tag. -->
+    <Version>0.1.0</Version>
+    <Product>NZART Amateur Radio Quiz</Product>
+    <AssemblyTitle>NZART Amateur Radio Quiz</AssemblyTitle>
+    <Description>Practise NZART amateur radio exam questions with progress statistics.</Description>
+    <Company>tfg.nzham-quiz</Company>
+
+    <!-- Trim-friendly defaults for self-contained publishing. -->
+    <RuntimeIdentifiers>linux-x64;win-x64;linux-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>
     <Folder Include="Models\" />
     <AvaloniaResource Include="Assets\**" />
-    <!-- Question bank data and figure images shipped with the app. -->
+
+    <!--
+      The question bank and figures are compiled into the binary as embedded
+      resources so an installed copy works regardless of layout. They are also
+      copied next to the build output to keep file-based overrides working.
+    -->
+    <EmbeddedResource Include="data\nzart.json" LogicalName="nzart_quiz.Resources.data.nzart.json" />
+    <EmbeddedResource Include="images\*.jpg" LogicalName="nzart_quiz.Resources.images.%(Filename)%(Extension)" />
+
     <Content Include="data/**" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="images/**" CopyToOutputDirectory="PreserveNewest" />
+
     <!-- The tests folder is its own project; keep it out of the app build. -->
     <Compile Remove="tests/**" />
     <None Remove="tests/**" />

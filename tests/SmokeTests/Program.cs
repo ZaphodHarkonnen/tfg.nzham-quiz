@@ -25,6 +25,21 @@ Check("image questions present", withImg > 0);
 Check("an image question resolves to an existing file",
     bank.Questions.Where(q => q.Img is not null).All(q => File.Exists(PathResolver.ResolveImage(q.Img!))));
 
+// --- embedded resources ---------------------------------------------------
+Check("question bank is embedded in the binary", EmbeddedResources.HasQuestionBank);
+using (var embeddedBankStream = EmbeddedResources.OpenQuestionBank())
+{
+    Check("embedded question bank opens", embeddedBankStream is not null);
+    var embeddedBank = QuestionBankLoader.Load(embeddedBankStream!, "embedded");
+    Check("embedded bank loads 600 questions", embeddedBank.Questions.Count == 600);
+}
+Check("every question's figure is readable from embedded resources",
+    bank.Questions.Where(q => q.Img is not null).All(q => PathResolver.ReadImage(q.Img!) is { Length: > 0 }));
+var npn = PathResolver.ReadImage("npn.jpg");
+Check("embedded image has JPEG magic bytes", npn is { Length: > 3 } && npn[0] == 0xFF && npn[1] == 0xD8);
+Check("unknown image returns null", PathResolver.ReadImage("does-not-exist.png") is null);
+Check("embedded image lookup is case-insensitive", PathResolver.ReadImage("NPN.JPG") is { Length: > 0 });
+
 // --- store ----------------------------------------------------------------
 var dbPath = Path.Combine(Path.GetTempPath(), $"nzart-quiz-test-{Guid.NewGuid():N}.db");
 using (var store = new StatsStore(dbPath))
