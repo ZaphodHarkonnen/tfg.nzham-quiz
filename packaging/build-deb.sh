@@ -16,13 +16,17 @@ set -euo pipefail
 VERSION="${1:?usage: build-deb.sh <version> [rid]}"
 RID="${2:-linux-x64}"
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Validate the version as SemVer (exits non-zero if it is not valid).
+VERSION="$( "$REPO_ROOT/packaging/version.sh" "$VERSION" )"
+
 case "$RID" in
   linux-x64)   ARCH="amd64" ;;
   linux-arm64) ARCH="arm64" ;;
   *)           ARCH="$RID" ;;
 esac
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="nzart-quiz"
 DISPLAY_NAME="NZART Amateur Radio Quiz"
 PUBLISH_DIR="$REPO_ROOT/artifacts/publish-$RID"

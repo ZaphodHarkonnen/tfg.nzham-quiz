@@ -111,6 +111,10 @@ It prints a `PASS`/`FAIL` line per check and exits non-zero on failure.
 
 ## Packaging and releases
 
+Releases use [Semantic Versioning](https://semver.org) (`MAJOR.MINOR.PATCH`,
+optionally with a `-prerelease` suffix), for both the codebase and the release
+automation.
+
 Installers are built automatically by GitHub Actions whenever a version tag is
 pushed. The workflow is [`.github/workflows/release.yml`](.github/workflows/release.yml);
 for a tag such as `v1.2.3` it produces and attaches these files to a GitHub
@@ -123,6 +127,10 @@ Release:
 | `nzart-quiz-1.2.3-win-x64-setup.exe` | Windows installer |
 | `nzart-quiz_1.2.3_win-x64.zip` | Portable Windows archive |
 
+The tag is validated as SemVer before anything is built, so a mistyped tag fails
+the run instead of producing a bad package. A pre-release tag such as
+`v1.2.0-rc.1` is marked as a pre-release on GitHub.
+
 To cut a release:
 
 ```bash
@@ -132,13 +140,17 @@ git push github v1.2.3
 ```
 
 Through GitHub, the workflow can also be started manually from the **Actions**
-tab (it builds a `0.0.0-dev` prerelease unless a version is entered).
+tab (it builds a `0.0.0-dev` pre-release unless a version is entered).
 
 To build the Linux package locally:
 
 ```bash
 ./packaging/build-deb.sh 1.2.3 linux-x64
 ```
+
+Version handling lives in [`packaging/version.sh`](packaging/version.sh), which
+all builds and the workflow share. The canonical version is the `<Version>`
+property in `nzart-quiz.csproj`.
 
 The Windows installer is compiled with [Inno Setup](https://jrsoftware.org/isinfo.php)
 from [`packaging/installer.iss`](packaging/installer.iss); the workflow installs

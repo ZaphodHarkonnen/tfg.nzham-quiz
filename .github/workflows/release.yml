@@ -1,7 +1,15 @@
 name: Release
 
 # Build Linux and Windows installers and publish them as assets on a GitHub
-# Release. Triggered by pushing a version tag such as v1.0.0, or manually.
+# Release.
+#
+# Versioning follows Semantic Versioning 2.0.0 (https://semver.org):
+#   MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]
+#
+# Cut a release by pushing a tag such as v1.2.3 or v1.2.0-rc.1. The tag is
+# validated as SemVer before anything is built, so a mistyped tag fails early
+# rather than producing a bad package. A manual run builds a 0.0.0-dev
+# prerelease unless a version is supplied.
 on:
   push:
     tags:
@@ -9,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to build (without leading v). Defaults to a dev version.'
+        description: 'Version to build (SemVer, without leading v). Defaults to 0.0.0-dev.'
         required: false
         default: '0.0.0-dev'
 
@@ -23,9 +31,43 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
 
 jobs:
+  # Resolve and validate the version once, so every job agrees on it.
+  version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+      prerelease: ${{ steps.ver.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Resolve and validate version
+        id: ver
+        env:
+          REQUESTED: ${{ github.event.inputs.version }}
+        run: |
+          chmod +x packaging/version.sh
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="$(packaging/version.sh "${GITHUB_REF_NAME#v}")"
+          else
+            VERSION="$(packaging/version.sh "${REQUESTED:-0.0.0-dev}")"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          # A pre-release has a hyphen in the version (for example 1.2.0-rc.1)
+          # or it is the development placeholder.
+          case "$VERSION" in
+            *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *)   echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
   build-linux:
     name: Build Linux installers
+    needs: version
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -33,26 +75,16 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Determine version
-        id: ver
-        run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-          else
-            VERSION="${{ github.event.inputs.version || '0.0.0-dev' }}"
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
       - name: Run tests
         run: dotnet run --project tests/SmokeTests -c Release
 
       - name: Build .deb package
-        run: ./packaging/build-deb.sh "${{ steps.ver.outputs.version }}" linux-x64
+        run: ./packaging/build-deb.sh "$VERSION" linux-x64
 
       - name: Build portable tar.gz
         run: |
           cd artifacts/publish-linux-x64
-          tar -czf "../nzart-quiz_${{ steps.ver.outputs.version }}_linux-x64.tar.gz" .
+          tar -czf "../nzart-quiz_${VERSION}_linux-x64.tar.gz" .
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v7
@@ -65,24 +97,16 @@ jobs:
 
   build-windows:
     name: Build Windows installer
+    needs: version
     runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Determine version
-        id: ver
-        shell: bash
-        run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-          else
-            VERSION="${{ github.event.inputs.version || '0.0.0-dev' }}"
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Publish Windows build
         run: >
@@ -93,7 +117,7 @@ jobs:
           -p:PublishSingleFile=true
           -p:EnableCompressionInSingleFile=true
           -p:DebugType=none
-          -p:Version=${{ steps.ver.outputs.version }}
+          -p:Version=${{ env.VERSION }}
           -o artifacts/publish-win-x64
 
       - name: Install Inno Setup
@@ -103,7 +127,7 @@ jobs:
         shell: pwsh
         run: |
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" `
-            "/DAppVersion=${{ steps.ver.outputs.version }}" `
+            "/DAppVersion=$env:VERSION" `
             "/DPublishDir=..\artifacts\publish-win-x64" `
             "packaging\installer.iss"
 
@@ -111,7 +135,7 @@ jobs:
         shell: pwsh
         run: |
           Compress-Archive -Path "artifacts\publish-win-x64\*" `
-            -DestinationPath "artifacts\nzart-quiz_${{ steps.ver.outputs.version }}_win-x64.zip" `
+            -DestinationPath "artifacts\nzart-quiz_${{ env.VERSION }}_win-x64.zip" `
             -Force
 
       - name: Upload Windows artifacts
@@ -125,20 +149,9 @@ jobs:
 
   release:
     name: Publish release
-    needs: [build-linux, build-windows]
+    needs: [version, build-linux, build-windows]
     runs-on: ubuntu-latest
     steps:
-      - name: Determine version
-        id: ver
-        run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-          else
-            VERSION="${{ github.event.inputs.version || '0.0.0-dev' }}"
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-
       - name: Download all artifacts
         uses: actions/download-artifact@v8
         with:
@@ -151,11 +164,10 @@ jobs:
       - name: Create or update release
         uses: softprops/action-gh-release@v3
         with:
-          # For a manual run this creates the tag; for a tag push it updates it.
-          tag_name: ${{ steps.ver.outputs.tag }}
-          name: ${{ steps.ver.outputs.tag }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: ${{ needs.version.outputs.tag }}
           generate_release_notes: true
           files: dist/**
           fail_on_unmatched_files: false
           draft: false
-          prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
