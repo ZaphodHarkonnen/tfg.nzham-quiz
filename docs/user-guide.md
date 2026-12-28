@@ -7,7 +7,7 @@ people who are comfortable using a normal desktop program on their computer.
 
 ## What this program does
 
-This program helps you practice for the New Zealand amateur radio exam.
+This program helps you practise for the New Zealand amateur radio exam.
 
 It shows you one question at a time. Each question has four possible answers.
 You pick the answer you think is right, and the program tells you if you were
@@ -116,7 +116,7 @@ You can also do everything with the mouse if you prefer.
 ## Focusing on one topic
 
 Above the question there is a strip of controls that let you choose which
-questions you see. This is useful when you want to practice one part of the
+questions you see. This is useful when you want to practise one part of the
 subject at a time.
 
 - **Focus** lets you pick a single topic, such as only asking questions about

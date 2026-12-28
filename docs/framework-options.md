@@ -11,7 +11,7 @@ chosen. It is meant as a decision record, not a tutorial.
 - Persistent per-question statistics.
 - Simple two-screen UI: a quiz screen and a statistics screen.
 - Minimal system-level dependencies so the app builds and runs on a stock machine.
-- Room to grow toward a "focus on a section" filter.
+- Room to grow towards a "focus on a section" filter.
 
 ## Candidates
 

@@ -2,7 +2,7 @@
 """Generate the application icon (PNG sizes + Windows .ico).
 
 Draws a simple emblem: a radio antenna mast with concentric signal waves and a
-check mark, on a deep navy rounded square. Run from the repo root:
+tick mark, on a deep navy rounded square. Run from the repo root:
 
     python3 packaging/make-icon.py
 """
@@ -55,7 +55,7 @@ def draw_emblem(scale: int) -> Image.Image:
         # Arc spanning roughly 200 degrees around the top.
         d.arc(bbox, start=200, end=340, fill=WHITE if i % 2 == 0 else GREEN, width=width)
 
-    # Check mark: bold green tick in the lower area.
+    # Tick mark: bold green tick in the lower area.
     pts = [
         (int(W * 0.32), int(W * 0.66)),
         (int(W * 0.45), int(W * 0.78)),
