@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:nzart_quiz.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="650"
+        x:Class="nzart_quiz.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Width="920" Height="680" MinWidth="640" MinHeight="460"
+        Title="NZART Amateur Radio Quiz">
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <DockPanel>
+        <!-- Top navigation bar -->
+        <Border DockPanel.Dock="Top" Padding="16,12" Background="#1F2937">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left"
+                           VerticalAlignment="Center"
+                           FontSize="18" FontWeight="SemiBold" Foreground="White"
+                           Text="NZART Amateur Radio Quiz" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8"
+                            HorizontalAlignment="Right">
+                    <Button Content="Quiz"
+                            Command="{Binding ShowQuizCommand}"
+                            IsEnabled="{Binding !IsQuizActive}" />
+                    <Button Content="Statistics"
+                            Command="{Binding ShowStatsCommand}"
+                            IsEnabled="{Binding IsQuizActive}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Filter bar (shared by both screens in future; visible on quiz) -->
+        <Border DockPanel.Dock="Top" Padding="16,10"
+                BorderThickness="0,0,0,1" BorderBrush="#33808080"
+                IsVisible="{Binding IsQuizActive}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock VerticalAlignment="Center" Text="Focus:" FontWeight="SemiBold" />
+                <ComboBox MinWidth="240"
+                          VerticalAlignment="Center"
+                          ItemsSource="{Binding TopicOptions}"
+                          SelectedItem="{Binding SelectedTopic}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="vm:TopicOption">
+                            <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <CheckBox VerticalAlignment="Center"
+                          Content="Unseen questions only"
+                          IsChecked="{Binding UnseenOnly}" />
+                <Button Content="Apply filter"
+                        Command="{Binding ApplyFilterCommand}" />
+                <Button Content="Reset filters"
+                        Command="{Binding ResetFiltersCommand}" />
+                <TextBlock VerticalAlignment="Center" Opacity="0.7"
+                           Text="{Binding FilterSummary, StringFormat='Showing: {0}'}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Active screen -->
+        <ContentControl Content="{Binding CurrentView}" />
+    </DockPanel>
+</Window>

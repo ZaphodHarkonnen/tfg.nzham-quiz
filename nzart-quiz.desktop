@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=NZART Amateur Radio Quiz
+Comment=Practise NZART amateur radio exam questions with progress statistics
+# Adjust Exec/Path if you install the published build somewhere else.
+# Generate a release build first:  dotnet publish -c Release -r linux-x64 --self-contained
+Exec=/usr/local/bin/nzart-quiz
+Path=/usr/local/bin
+Icon=utilities-terminal
+Terminal=false
+Categories=Education;HamRadio;
+Keywords=radio;amateur;exam;quiz;nzart;ham;
+StartupNotify=true

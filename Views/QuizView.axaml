@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:nzart_quiz.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="560"
+             x:Class="nzart_quiz.Views.QuizView"
+             x:DataType="vm:QuizViewModel">
+
+    <Design.DataContext>
+        <vm:QuizViewModel />
+    </Design.DataContext>
+
+    <UserControl.Styles>
+        <!-- Style correct/incorrect choice highlights -->
+        <Style Selector="Border.choice">
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#D1D5DB" />
+        </Style>
+        <Style Selector="Border.choice.correct">
+            <Setter Property="Background" Value="#3316A34A" />
+            <Setter Property="BorderBrush" Value="#16A34A" />
+        </Style>
+        <Style Selector="Border.choice.wrong">
+            <Setter Property="Background" Value="#33DC2626" />
+            <Setter Property="BorderBrush" Value="#DC2626" />
+        </Style>
+        <Style Selector="Button.choiceButton">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="TextBlock.feedback-correct">
+            <Setter Property="Foreground" Value="#16A34A" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.feedback-wrong">
+            <Setter Property="Foreground" Value="#EF4444" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="14">
+
+            <!-- Empty-state -->
+            <TextBlock FontSize="16" IsVisible="{Binding IsEmpty}"
+                       Text="{Binding ProgressText}" />
+
+            <StackPanel Spacing="14" IsVisible="{Binding !IsEmpty}">
+                <TextBlock Text="{Binding TopicName}"
+                           FontSize="12" FontWeight="SemiBold"
+                           Foreground="#9CA3AF" />
+
+                <TextBlock Text="{Binding QuestionText}"
+                           FontSize="20" TextWrapping="Wrap" />
+
+                <Image Source="{Binding ImagePath}"
+                       MaxWidth="420" MaxHeight="240"
+                       HorizontalAlignment="Left"
+                       Stretch="Uniform"
+                       IsVisible="{Binding HasImage}" />
+
+                <!-- Choices: click a row to answer instantly -->
+                <ItemsControl ItemsSource="{Binding Choices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:ChoiceOption">
+                            <Border Classes="choice"
+                                    Classes.correct="{Binding IsCorrectChoice}"
+                                    Classes.wrong="{Binding IsWrongChoice}">
+                                <Button Classes="choiceButton"
+                                        Command="{Binding $parent[ItemsControl].DataContext.SelectChoiceCommand}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Text="{Binding Letter, StringFormat='{}{0})'}"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Top" />
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Button>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Feedback -->
+                <Border IsVisible="{Binding HasAnswered}"
+                        Padding="12,10" CornerRadius="6"
+                        BorderThickness="1" BorderBrush="#33808080">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding FeedbackText}"
+                                   TextWrapping="Wrap"
+                                   Classes.feedback-correct="{Binding WasCorrect}"
+                                   Classes.feedback-wrong="{Binding !WasCorrect}" />
+                        <TextBlock Text="{Binding PerQuestionStatText}"
+                                   FontSize="12" Opacity="0.75"
+                                   IsVisible="{Binding PerQuestionStatText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button Content="Next question ▶"
+                            Command="{Binding NextQuestionCommand}"
+                            IsEnabled="{Binding HasAnswered}"
+                            FontWeight="SemiBold" />
+                    <TextBlock VerticalAlignment="Center" Opacity="0.6" FontSize="12"
+                               Text="{Binding ProgressText}" />
+                </StackPanel>
+
+                <TextBlock IsVisible="{Binding !HasAnswered}"
+                           Opacity="0.55" FontSize="12"
+                           Text="Click a choice to answer." />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,98 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:nzart_quiz.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="560"
+             x:Class="nzart_quiz.Views.StatsView"
+             x:DataType="vm:StatsViewModel">
+
+    <Design.DataContext>
+        <vm:StatsViewModel />
+    </Design.DataContext>
+
+    <DockPanel Margin="24">
+        <!-- Header -->
+        <StackPanel DockPanel.Dock="Top" Spacing="6">
+            <TextBlock Text="Statistics" FontSize="22" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding OverallSummaryText}" FontSize="14" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+                <Button Content="Reset all statistics" Command="{Binding ResetCommand}" />
+            </StackPanel>
+            <TextBlock Text="{Binding DatabasePath, StringFormat='Database: {0}'}"
+                       FontSize="11" Opacity="0.5" Margin="0,4,0,0" />
+            <Separator Margin="0,8" />
+        </StackPanel>
+
+        <!-- Empty state -->
+        <TextBlock DockPanel.Dock="Top"
+                   IsVisible="{Binding !HasData}"
+                   Opacity="0.7"
+                   Text="Answer some questions and your results will appear here." />
+
+        <TabControl IsVisible="{Binding HasData}">
+            <TabItem Header="By question">
+                <DockPanel>
+                    <!-- Column headers -->
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="170,*,80,70,80,140"
+                          Margin="8,6" IsHitTestVisible="False">
+                        <TextBlock Grid.Column="0" Text="Topic" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="Question" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" Text="Correct" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="3" Text="Wrong" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="Success" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="5" Text="Last seen" FontWeight="SemiBold" />
+                    </Grid>
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Rows}"
+                                      HorizontalAlignment="Stretch">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:QuestionStatRow">
+                                    <Grid ColumnDefinitions="170,*,80,70,80,140" Margin="8,3">
+                                        <TextBlock Grid.Column="0" Text="{Binding Topic}" TextTrimming="CharacterEllipsis" ClipToBounds="True" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Question}" TextTrimming="CharacterEllipsis" ClipToBounds="True" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Correct}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Wrong}" />
+                                        <TextBlock Grid.Column="4" Text="{Binding SuccessRate}" />
+                                        <TextBlock Grid.Column="5" Text="{Binding LastSeen}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="By topic">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,100,80,80,70,90"
+                          Margin="8,6" IsHitTestVisible="False">
+                        <TextBlock Grid.Column="0" Text="Topic" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="Attempted" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" Text="Total" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="3" Text="Correct" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="Wrong" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="5" Text="Success" FontWeight="SemiBold" />
+                    </Grid>
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding TopicRows}"
+                                      HorizontalAlignment="Stretch">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:TopicStatRow">
+                                    <Grid ColumnDefinitions="*,100,80,80,70,90" Margin="8,3">
+                                        <TextBlock Grid.Column="0" Text="{Binding Topic}" TextTrimming="CharacterEllipsis" ClipToBounds="True" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding QuestionsAttempted}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding QuestionsTotal}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Correct}" />
+                                        <TextBlock Grid.Column="4" Text="{Binding Wrong}" />
+                                        <TextBlock Grid.Column="5" Text="{Binding SuccessRate}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

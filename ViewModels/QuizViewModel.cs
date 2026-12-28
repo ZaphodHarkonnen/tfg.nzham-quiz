@@ -1,0 +1,200 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using nzart_quiz.Models;
+using nzart_quiz.Services;
+
+namespace nzart_quiz.ViewModels;
+
+/// <summary>A selectable choice in the quiz view.</summary>
+public partial class ChoiceOption : ObservableObject
+{
+    public required int Index { get; init; }     // 1-based, matches source data
+    public required string Text { get; init; }
+    public required string Letter { get; init; } // a, b, c, d ...
+
+    [ObservableProperty]
+    public partial bool IsSelected { get; set; }
+
+    /// <summary>True when this choice is the correct one and feedback is being shown.</summary>
+    [ObservableProperty]
+    public partial bool IsCorrectChoice { get; set; }
+
+    /// <summary>True when the user picked this choice and it was wrong.</summary>
+    [ObservableProperty]
+    public partial bool IsWrongChoice { get; set; }
+}
+
+/// <summary>
+/// Drives the quiz screen: presents one random question, evaluates the answer,
+/// shows feedback, and records statistics.
+/// </summary>
+public partial class QuizViewModel : ViewModelBase
+{
+    private static readonly string[] Letters = { "a", "b", "c", "d", "e", "f" };
+
+    private readonly QuestionBank _bank;
+    private readonly QuizEngine _engine;
+    private readonly StatsStore _store;
+
+    private Question? _current;
+    private bool _awaitingAnswer = true;
+
+    public QuizViewModel(QuestionBank bank, QuizEngine engine, StatsStore store)
+    {
+        _bank = bank;
+        _engine = engine;
+        _store = store;
+
+        Filter = new QuestionFilter();
+        LoadNextQuestion();
+    }
+
+    public QuestionBank Bank => _bank;
+
+    public QuestionFilter Filter { get; set; }
+
+    public ObservableCollection<ChoiceOption> Choices { get; } = new();
+
+    [ObservableProperty]
+    public partial string TopicName { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string QuestionText { get; set; } = "";
+
+    /// <summary>Absolute path to the figure image, or null when the question has none.</summary>
+    [ObservableProperty]
+    public partial string? ImagePath { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasImage { get; set; }
+
+    [ObservableProperty]
+    public partial string ProgressText { get; set; } = "";
+
+    // --- feedback state ---
+    [ObservableProperty]
+    public partial bool HasAnswered { get; set; }
+
+    [ObservableProperty]
+    public partial bool WasCorrect { get; set; }
+
+    [ObservableProperty]
+    public partial string FeedbackText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string PerQuestionStatText { get; set; } = "";
+
+    /// <summary>No eligible questions (e.g. a filter excluding every question).</summary>
+    [ObservableProperty]
+    public partial bool IsEmpty { get; set; }
+
+    [RelayCommand]
+    private void SelectChoice(ChoiceOption choice)
+    {
+        if (!_awaitingAnswer)
+            return;
+
+        foreach (var c in Choices)
+            c.IsSelected = ReferenceEquals(c, choice);
+
+        Submit();
+    }
+
+    [RelayCommand]
+    private void NextQuestion() => LoadNextQuestion();
+
+    /// <summary>Applies a new filter and immediately loads a matching question.</summary>
+    public void ApplyFilter(QuestionFilter filter)
+    {
+        Filter = filter;
+        LoadNextQuestion();
+    }
+
+    private void Submit()
+    {
+        if (_current is null || !_awaitingAnswer)
+            return;
+
+        var chosen = Choices.FirstOrDefault(c => c.IsSelected);
+        if (chosen is null)
+            return;
+
+        _awaitingAnswer = false;
+        HasAnswered = true;
+
+        WasCorrect = chosen.Index == _current.Answer;
+        _store.RecordAttempt(_current.Qid, chosen.Index, WasCorrect);
+
+        foreach (var c in Choices)
+        {
+            c.IsCorrectChoice = c.Index == _current.Answer;
+            c.IsWrongChoice = c.Index == chosen.Index && !WasCorrect;
+        }
+
+        FeedbackText = WasCorrect
+            ? $"✓  Correct — {_current.Answer}. {_current.CorrectChoice}"
+            : $"✕  Incorrect — correct answer: {_current.Answer}. {_current.CorrectChoice}";
+
+        var stat = _store.GetAllStats().TryGetValue(_current.Qid, out var s) ? s : null;
+        PerQuestionStatText = stat is null
+            ? ""
+            : $"This question: {stat.Correct} correct / {stat.Wrong} wrong" +
+              (stat.SuccessRate is { } r ? $" ({r:P0})" : "");
+    }
+
+    private void LoadNextQuestion()
+    {
+        var previousQid = _current?.Qid;
+        var next = _engine.Next(_bank.Questions, Filter, previousQid);
+
+        Choices.Clear();
+        HasAnswered = false;
+        WasCorrect = false;
+        FeedbackText = "";
+        PerQuestionStatText = "";
+        _awaitingAnswer = true;
+
+        if (next is null)
+        {
+            _current = null;
+            IsEmpty = true;
+            TopicName = "";
+            QuestionText = "";
+            ImagePath = null;
+            HasImage = false;
+            ProgressText = "No questions match the current filter.";
+            return;
+        }
+
+        IsEmpty = false;
+        _current = next;
+        TopicName = next.TopicName;
+        QuestionText = next.Prompt;
+
+        if (next.Img is not null)
+        {
+            var path = PathResolver.ResolveImage(next.Img);
+            ImagePath = path;
+            HasImage = File.Exists(path);
+        }
+        else
+        {
+            ImagePath = null;
+            HasImage = false;
+        }
+
+        for (var i = 0; i < next.Choices.Count; i++)
+        {
+            Choices.Add(new ChoiceOption
+            {
+                Index = i + 1,
+                Letter = i < Letters.Length ? Letters[i] : (i + 1).ToString(),
+                Text = next.Choices[i],
+            });
+        }
+
+        var eligible = _engine.Eligible(_bank.Questions, Filter).Count;
+        ProgressText = $"{eligible} question{(eligible == 1 ? "" : "s")} available in the current filter";
+    }
+}
