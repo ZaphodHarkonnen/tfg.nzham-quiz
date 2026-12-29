@@ -54,6 +54,8 @@ public sealed class ExamAttemptRow
 /// </summary>
 public partial class StatsViewModel : ViewModelBase
 {
+    private const string DateDisplayFormat = "yyyy-MM-dd HH:mm";
+
     private readonly QuestionBank _bank;
     private readonly StatsStore _store;
 
@@ -91,14 +93,23 @@ public partial class StatsViewModel : ViewModelBase
 
         DatabasePath = _store.DatabasePath;
         HasData = overall.Attempts > 0;
+        OverallSummaryText = BuildOverallSummaryText(overall);
 
-        OverallSummaryText = overall.Attempts == 0
+        BuildQuestionRows(byQid);
+        BuildTopicRows(byQid);
+        BuildExamRows();
+    }
+
+    private string BuildOverallSummaryText(StatsSummary overall)
+        => overall.Attempts == 0
             ? "No questions answered yet."
             : $"{overall.Answered} answered ({overall.Correct} correct, {overall.Wrong} wrong) · " +
               $"{overall.Skipped} skipped · " +
               $"{overall.QuestionsSeen} of {_bank.Questions.Count} questions seen · " +
               $"success rate {FormatRate(overall.SuccessRate)}";
 
+    private void BuildQuestionRows(IReadOnlyDictionary<string, QuestionStat> byQid)
+    {
         Rows.Clear();
         foreach (var q in _bank.Questions)
         {
@@ -112,10 +123,13 @@ public partial class StatsViewModel : ViewModelBase
                 Skipped = s?.Skipped ?? 0,
                 SuccessRate = FormatRate(s?.SuccessRate),
                 SuccessRateValue = s?.SuccessRate ?? -1,
-                LastSeen = s?.LastSeen is { } ts ? ts.ToLocalTime().ToString("yyyy-MM-dd HH:mm") : "—",
+                LastSeen = s?.LastSeen is { } ts ? ts.ToLocalTime().ToString(DateDisplayFormat) : "—",
             });
         }
+    }
 
+    private void BuildTopicRows(IReadOnlyDictionary<string, QuestionStat> byQid)
+    {
         TopicRows.Clear();
         foreach (var topic in _bank.Topics)
         {
@@ -151,8 +165,6 @@ public partial class StatsViewModel : ViewModelBase
                 QuestionsTotal = topic.QuestionCount,
             });
         }
-
-        BuildExamRows();
     }
 
     private void BuildExamRows()
@@ -162,7 +174,7 @@ public partial class StatsViewModel : ViewModelBase
         {
             ExamRows.Add(new ExamAttemptRow
             {
-                When = attempt.Timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+                When = attempt.Timestamp.ToLocalTime().ToString(DateDisplayFormat),
                 Score = $"{attempt.Correct} / {attempt.Total}",
                 Percentage = attempt.Percentage.ToString("P0"),
                 Duration = FormatDuration(attempt.Duration),
