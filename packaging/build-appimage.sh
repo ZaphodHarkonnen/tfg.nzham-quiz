@@ -20,7 +20,9 @@ set -euo pipefail
 VERSION="${1:?usage: build-appimage.sh <version> [rid]}"
 RID="${2:-linux-x64}"
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
 
 # Validate the version as SemVer (exits non-zero if it is not valid).
 VERSION="$( "$REPO_ROOT/packaging/version.sh" "$VERSION" )"
@@ -32,28 +34,12 @@ case "$RID" in
   *)           APPIMAGE_ARCH="$RID" ;;
 esac
 
-APP_NAME="nzart-quiz"
-APP_ID="nz.tfg.nzart-quiz"
-DISPLAY_NAME="NZART Amateur Radio Quiz"
 PUBLISH_DIR="$REPO_ROOT/artifacts/publish-$RID"
 APPDIR="$REPO_ROOT/artifacts/appimage-$RID/$APP_NAME.AppDir"
 OUT="$REPO_ROOT/artifacts/${APP_NAME}_${VERSION}_${APPIMAGE_ARCH}.AppImage"
 
 echo ">> Publishing $RID (version $VERSION)"
-# Publish into a clean directory. A second publish into a directory that already
-# holds a previous single-file build drops the loose native libraries (such as
-# libSkiaSharp.so) instead of copying them, which yields an AppImage that cannot
-# start. Removing the directory first keeps the output correct on every build.
-rm -rf "$PUBLISH_DIR"
-dotnet publish "$REPO_ROOT/nzart-quiz.csproj" \
-  -c Release \
-  -r "$RID" \
-  --self-contained true \
-  -p:PublishSingleFile=true \
-  -p:EnableCompressionInSingleFile=true \
-  -p:DebugType=none \
-  -p:Version="$VERSION" \
-  -o "$PUBLISH_DIR"
+publish_app "$REPO_ROOT" "$VERSION" "$RID" "$PUBLISH_DIR"
 
 echo ">> Assembling AppDir"
 rm -rf "$APPDIR"
@@ -84,18 +70,7 @@ chmod +x "$APPDIR/AppRun"
 # copy at the AppDir root, so write the real file under usr/share/applications
 # and symlink it at the root.
 mkdir -p "$APPDIR/usr/share/applications"
-cat > "$APPDIR/usr/share/applications/$APP_ID.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=$DISPLAY_NAME
-Comment=Practise NZART amateur radio exam questions with progress statistics
-Exec=$APP_NAME
-Icon=$APP_NAME
-Terminal=false
-Categories=Education;HamRadio;
-Keywords=radio;amateur;exam;quiz;nzart;ham;
-StartupNotify=true
-EOF
+write_desktop_entry "$APPDIR/usr/share/applications/$APP_ID.desktop" "$APP_NAME" "$APP_NAME"
 ln -sf "usr/share/applications/$APP_ID.desktop" "$APPDIR/$APP_ID.desktop"
 
 cp "$REPO_ROOT/Assets/icon-256.png" "$APPDIR/$APP_NAME.png"

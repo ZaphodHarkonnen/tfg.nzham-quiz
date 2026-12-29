@@ -26,12 +26,9 @@
 #
 set -euo pipefail
 
-APP_NAME="nzart-quiz"
-DISPLAY_NAME="NZART Amateur Radio Quiz"
-ICON_SIZES="16 24 32 48 64 128 256 512"
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
 
 usage() {
   cat <<'EOF'
@@ -182,21 +179,9 @@ EOF
 chmod +x "$BIN_DIR/$APP_NAME"
 
 echo ">> Writing desktop entry $DESKTOP_FILE"
-icon_line="Icon=utilities-terminal"
-[ "$have_icon" -eq 1 ] && icon_line="Icon=$APP_NAME"
-
-cat > "$DESKTOP_FILE" <<EOF
-[Desktop Entry]
-Type=Application
-Name=$DISPLAY_NAME
-Comment=Practise NZART amateur radio exam questions with progress statistics
-Exec=$BIN_DIR/$APP_NAME
-$icon_line
-Terminal=false
-Categories=Education;HamRadio;
-Keywords=radio;amateur;exam;quiz;nzart;ham;
-StartupNotify=true
-EOF
+icon_name="utilities-terminal"
+[ "$have_icon" -eq 1 ] && icon_name="$APP_NAME"
+write_desktop_entry "$DESKTOP_FILE" "$BIN_DIR/$APP_NAME" "$icon_name"
 
 if command -v desktop-file-validate >/dev/null 2>&1; then
   desktop-file-validate "$DESKTOP_FILE" || true

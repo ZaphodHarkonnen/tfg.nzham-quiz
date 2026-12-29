@@ -16,7 +16,9 @@ set -euo pipefail
 VERSION="${1:?usage: build-deb.sh <version> [rid]}"
 RID="${2:-linux-x64}"
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
 
 # Validate the version as SemVer (exits non-zero if it is not valid).
 VERSION="$( "$REPO_ROOT/packaging/version.sh" "$VERSION" )"
@@ -27,27 +29,12 @@ case "$RID" in
   *)           ARCH="$RID" ;;
 esac
 
-APP_NAME="nzart-quiz"
-DISPLAY_NAME="NZART Amateur Radio Quiz"
 PUBLISH_DIR="$REPO_ROOT/artifacts/publish-$RID"
 STAGE="$REPO_ROOT/artifacts/deb-$RID"
 PKG_ROOT="$STAGE/${APP_NAME}_${VERSION}_${ARCH}"
 
 echo ">> Publishing $RID (version $VERSION)"
-# Publish into a clean directory. A second publish into a directory that already
-# holds a previous single-file build drops the loose native libraries (such as
-# libSkiaSharp.so) instead of copying them, which yields a package that cannot
-# start. Removing the directory first keeps the output correct on every build.
-rm -rf "$PUBLISH_DIR"
-dotnet publish "$REPO_ROOT/nzart-quiz.csproj" \
-  -c Release \
-  -r "$RID" \
-  --self-contained true \
-  -p:PublishSingleFile=true \
-  -p:EnableCompressionInSingleFile=true \
-  -p:DebugType=none \
-  -p:Version="$VERSION" \
-  -o "$PUBLISH_DIR"
+publish_app "$REPO_ROOT" "$VERSION" "$RID" "$PUBLISH_DIR"
 
 echo ">> Staging package tree"
 rm -rf "$STAGE"
@@ -65,7 +52,7 @@ chmod +x "$PKG_ROOT/usr/lib/$APP_NAME/$APP_NAME"
 rm -f "$PKG_ROOT/usr/lib/$APP_NAME/$APP_NAME.pdb"
 
 # Icons.
-for size in 16 24 32 48 64 128 256 512; do
+for size in $ICON_SIZES; do
   src="$REPO_ROOT/Assets/icon-$size.png"
   [ -f "$src" ] || continue
   dir="$PKG_ROOT/usr/share/icons/hicolor/${size}x${size}/apps"
@@ -81,18 +68,7 @@ EOF
 chmod +x "$PKG_ROOT/usr/bin/$APP_NAME"
 
 # Desktop entry.
-cat > "$PKG_ROOT/usr/share/applications/$APP_NAME.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=$DISPLAY_NAME
-Comment=Practise NZART amateur radio exam questions with progress statistics
-Exec=$APP_NAME
-Icon=$APP_NAME
-Terminal=false
-Categories=Education;HamRadio;
-Keywords=radio;amateur;exam;quiz;nzart;ham;
-StartupNotify=true
-EOF
+write_desktop_entry "$PKG_ROOT/usr/share/applications/$APP_NAME.desktop" "$APP_NAME" "$APP_NAME"
 
 # Control file. Installed-Size is in kilobytes.
 INSTALLED_KB=$(du -sk "$PKG_ROOT/usr" | cut -f1)
