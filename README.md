@@ -18,7 +18,11 @@ Built with C# / .NET 10 and Avalonia UI.
   answer is marked so you can see where you went astray.
 - **Skip a question** you do not know, without it counting as a wrong answer.
 - **Keyboard shortcuts** — letter or number keys to answer, **S** to skip,
-  **Enter** to continue.
+  **Enter** to continue, and **Alt+P**, **Alt+E**, **Alt+S** to move between the
+  practice, exam and statistics screens.
+- **Assistive-technology support** — the question, each answer and the feedback
+  are announced by screen readers, and the whole program can be used from the
+  keyboard.
 - **Statistics** per question and per topic, kept between runs.
 - **Focus filters** — practise a single topic, or only questions you have not
   seen yet.

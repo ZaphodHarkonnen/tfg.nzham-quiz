@@ -120,8 +120,16 @@ The program will not show you the same question twice in a row.
 | **1**, **2**, **3**, **4** | Choose the answer with that number (on the top row or the number pad) |
 | **S** | Skip the current question and show the correct answer |
 | **Enter** or **Space** | Go to the next question (after you have answered or skipped) |
+| **Alt+P** | Go to the practice screen |
+| **Alt+E** | Go to the practice exam screen |
+| **Alt+S** | Go to the statistics screen |
 
 You can also do everything with the mouse if you prefer.
+
+If you use a **screen reader**, the program reads out the question, each answer,
+and whether you were right or wrong. When a question has a picture, the picture
+is described for you. When a small window asks you to confirm something, press
+**Enter** to accept the safe choice (such as *Cancel*) or **Escape** to close it.
 
 ---
 
