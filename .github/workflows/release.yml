@@ -86,12 +86,16 @@ jobs:
           cd artifacts/publish-linux-x64
           tar -czf "../nzart-quiz_${VERSION}_linux-x64.tar.gz" .
 
+      - name: Build AppImage
+        run: ./packaging/build-appimage.sh "$VERSION" linux-x64
+
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v7
         with:
           name: linux-packages
           path: |
             artifacts/*.deb
+            artifacts/*.AppImage
             artifacts/*.tar.gz
           if-no-files-found: error
 
