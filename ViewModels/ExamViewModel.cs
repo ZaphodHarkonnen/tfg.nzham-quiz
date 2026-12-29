@@ -44,8 +44,6 @@ public sealed class ExamReviewRow
 /// </summary>
 public partial class ExamViewModel : ViewModelBase
 {
-    private static readonly string[] Letters = { "a", "b", "c", "d", "e", "f" };
-
     private readonly QuestionBank _bank;
     private readonly ExamBuilder _builder;
     private readonly StatsStore _store;
@@ -288,13 +286,10 @@ public partial class ExamViewModel : ViewModelBase
 
     private static string Format(Question question, int choice)
     {
-        var letter = choice >= 1 && choice <= Letters.Length
-            ? Letters[choice - 1]
-            : choice.ToString();
         var text = choice >= 1 && choice <= question.Choices.Count
             ? question.Choices[choice - 1]
             : "";
-        return $"{letter}) {text}";
+        return $"{ChoiceOption.LetterFor(choice)}) {text}";
     }
 
     private void LoadQuestion()
@@ -306,16 +301,8 @@ public partial class ExamViewModel : ViewModelBase
         LoadImage(question.Img);
 
         Choices.Clear();
-        for (var i = 0; i < question.Choices.Count; i++)
-        {
-            Choices.Add(new ChoiceOption
-            {
-                Index = i + 1,
-                Letter = i < Letters.Length ? Letters[i] : (i + 1).ToString(),
-                Text = question.Choices[i],
-                IsSelected = _paper.AnswerAt(_index) == i + 1,
-            });
-        }
+        foreach (var option in ChoiceOption.Build(question, _paper.AnswerAt(_index)))
+            Choices.Add(option);
 
         ProgressText = $"Question {_index + 1} of {_paper.Count}";
         AnsweredCount = _paper.AnsweredCount;

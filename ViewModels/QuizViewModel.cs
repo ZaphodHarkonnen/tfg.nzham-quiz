@@ -10,6 +10,9 @@ namespace nzart_quiz.ViewModels;
 /// <summary>A selectable choice in the quiz view.</summary>
 public partial class ChoiceOption : ObservableObject
 {
+    /// <summary>Labels for the first choices ("a".."f"); later choices use their number.</summary>
+    private static readonly string[] Letters = { "a", "b", "c", "d", "e", "f" };
+
     public required int Index { get; init; }     // 1-based, matches source data
     public required string Text { get; init; }
     public required string Letter { get; init; } // a, b, c, d ...
@@ -21,6 +24,36 @@ public partial class ChoiceOption : ObservableObject
     /// the automation peer to derive it from the content.
     /// </summary>
     public string AutomationName => $"{Letter}) {Text}";
+
+    /// <summary>
+    /// The label for a 1-based choice number: "a".."f" for the first six, then the
+    /// number itself. Keeps the letter shown and the letter announced in step.
+    /// </summary>
+    public static string LetterFor(int choiceNumber)
+        => choiceNumber >= 1 && choiceNumber <= Letters.Length
+            ? Letters[choiceNumber - 1]
+            : choiceNumber.ToString();
+
+    /// <summary>
+    /// Builds the choice list for a question, marking the chosen option (1-based)
+    /// or leaving every choice unselected when it is null. Shared by the quiz and
+    /// the practice exam so the two lists cannot drift apart.
+    /// </summary>
+    public static IReadOnlyList<ChoiceOption> Build(Question question, int? selectedChoice)
+    {
+        var options = new List<ChoiceOption>(question.Choices.Count);
+        for (var i = 0; i < question.Choices.Count; i++)
+        {
+            options.Add(new ChoiceOption
+            {
+                Index = i + 1,
+                Letter = LetterFor(i + 1),
+                Text = question.Choices[i],
+                IsSelected = selectedChoice == i + 1,
+            });
+        }
+        return options;
+    }
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
@@ -40,8 +73,6 @@ public partial class ChoiceOption : ObservableObject
 /// </summary>
 public partial class QuizViewModel : ViewModelBase
 {
-    private static readonly string[] Letters = { "a", "b", "c", "d", "e", "f" };
-
     private readonly QuestionBank _bank;
     private readonly QuizEngine _engine;
     private readonly StatsStore _store;
@@ -296,15 +327,8 @@ public partial class QuizViewModel : ViewModelBase
 
         LoadImage(next.Img);
 
-        for (var i = 0; i < next.Choices.Count; i++)
-        {
-            Choices.Add(new ChoiceOption
-            {
-                Index = i + 1,
-                Letter = i < Letters.Length ? Letters[i] : (i + 1).ToString(),
-                Text = next.Choices[i],
-            });
-        }
+        foreach (var option in ChoiceOption.Build(next, selectedChoice: null))
+            Choices.Add(option);
 
         var eligible = _engine.Eligible(_bank.Questions, Filter).Count;
         ProgressText = $"{eligible} question{(eligible == 1 ? "" : "s")} available in the current filter";
