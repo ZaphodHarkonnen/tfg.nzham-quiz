@@ -13,31 +13,6 @@
     </Design.DataContext>
 
     <UserControl.Styles>
-        <!-- Style correct/incorrect choice highlights -->
-        <Style Selector="Border.choice">
-            <Setter Property="Padding" Value="12,10" />
-            <Setter Property="Margin" Value="0,4" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BorderBrush" Value="#D1D5DB" />
-        </Style>
-        <Style Selector="Border.choice.correct">
-            <Setter Property="Background" Value="#3316A34A" />
-            <Setter Property="BorderBrush" Value="#16A34A" />
-        </Style>
-        <Style Selector="Border.choice.wrong">
-            <Setter Property="Background" Value="#33DC2626" />
-            <Setter Property="BorderBrush" Value="#DC2626" />
-        </Style>
-        <Style Selector="Button.choiceButton">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
         <Style Selector="TextBlock.feedback-correct">
             <Setter Property="Foreground" Value="{DynamicResource QuizCorrectBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -72,28 +47,8 @@
                 <views:ThemedFigure DataContext="{Binding Figure}" />
 
                 <!-- Choices: click a row to answer instantly -->
-                <ItemsControl ItemsSource="{Binding Choices}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="vm:ChoiceOption">
-                            <Border Classes="choice"
-                                    Classes.correct="{Binding IsCorrectChoice}"
-                                    Classes.wrong="{Binding IsWrongChoice}">
-                                <Button Classes="choiceButton"
-                                        AutomationProperties.Name="{Binding AutomationName}"
-                                        Command="{Binding $parent[ItemsControl].DataContext.SelectChoiceCommand}"
-                                        CommandParameter="{Binding}">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <TextBlock Text="{Binding Letter, StringFormat='{}{0})'}"
-                                                   FontWeight="SemiBold"
-                                                   VerticalAlignment="Top"
-                                                   MinWidth="18" />
-                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Button>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <views:ChoiceList ItemsSource="{Binding Choices}"
+                                  Command="{Binding SelectChoiceCommand}" />
 
                 <!-- Feedback -->
                 <Border IsVisible="{Binding HasAnswered}"

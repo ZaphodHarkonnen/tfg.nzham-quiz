@@ -13,25 +13,9 @@
     </Design.DataContext>
 
     <UserControl.Styles>
-        <Style Selector="Border.choice">
-            <Setter Property="Padding" Value="12,10" />
-            <Setter Property="Margin" Value="0,4" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BorderBrush" Value="#D1D5DB" />
-        </Style>
         <Style Selector="Border.choice.selected">
             <Setter Property="Background" Value="#33256EB0" />
             <Setter Property="BorderBrush" Value="#3B82F6" />
-        </Style>
-        <Style Selector="Button.choiceButton">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="TextBlock.review-correct">
             <Setter Property="Foreground" Value="{DynamicResource QuizCorrectBrush}" />
@@ -81,25 +65,8 @@
 
                 <views:ThemedFigure DataContext="{Binding Figure}" />
 
-                <ItemsControl ItemsSource="{Binding Choices}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="vm:ChoiceOption">
-                            <Border Classes="choice"
-                                    Classes.selected="{Binding IsSelected}">
-                                <Button Classes="choiceButton"
-                                        AutomationProperties.Name="{Binding AutomationName}"
-                                        Command="{Binding $parent[ItemsControl].DataContext.SelectChoiceCommand}"
-                                        CommandParameter="{Binding}">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <TextBlock Text="{Binding Letter, StringFormat='{}{0})'}"
-                                                   FontWeight="SemiBold" VerticalAlignment="Top" MinWidth="18" />
-                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Button>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <views:ChoiceList ItemsSource="{Binding Choices}"
+                                  Command="{Binding SelectChoiceCommand}" />
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <Button Content="◀ Previous"
