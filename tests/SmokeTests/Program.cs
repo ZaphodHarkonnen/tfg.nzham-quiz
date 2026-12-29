@@ -431,9 +431,9 @@ using (var store = new StatsStore(dbPath))
     for (var seed = 1; seed <= 600 && description is null; seed++)
     {
         var probe = new QuizViewModel(bank, new QuizEngine(seed), store);
-        if (probe.HasImage && probe.FigureDescription.Length > 0 &&
-            probe.LightImageBytes is not null && probe.DarkImageBytes is not null)
-            description = probe.FigureDescription;
+        if (probe.Figure.HasImage && probe.Figure.Description.Length > 0 &&
+            probe.Figure.LightImageBytes is not null && probe.Figure.DarkImageBytes is not null)
+            description = probe.Figure.Description;
     }
 
     Check("a figure question exposes its screen-reader description",

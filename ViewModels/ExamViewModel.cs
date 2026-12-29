@@ -80,23 +80,8 @@ public partial class ExamViewModel : ViewModelBase
     [ObservableProperty]
     public partial string QuestionText { get; set; } = "";
 
-    /// <summary>Figure image for the current question, light-theme rendering, or null.</summary>
-    [ObservableProperty]
-    public partial byte[]? LightImageBytes { get; set; }
-
-    /// <summary>Figure image for the current question, dark-theme rendering, or null.</summary>
-    [ObservableProperty]
-    public partial byte[]? DarkImageBytes { get; set; }
-
-    [ObservableProperty]
-    public partial bool HasImage { get; set; }
-
-    /// <summary>
-    /// Screen-reader description of the current figure (empty when there is
-    /// none), bound to the figure's automation name.
-    /// </summary>
-    [ObservableProperty]
-    public partial string FigureDescription { get; set; } = "";
+    /// <summary>The current question's figure, ready to bind in the view.</summary>
+    public FigurePresenter Figure { get; } = new();
 
     [ObservableProperty]
     public partial string ProgressText { get; set; } = "";
@@ -298,7 +283,7 @@ public partial class ExamViewModel : ViewModelBase
 
         TopicName = question.TopicName;
         QuestionText = question.Prompt;
-        LoadImage(question.Img);
+        Figure.Load(question.Img);
 
         Choices.Clear();
         foreach (var option in ChoiceOption.Build(question, _paper.AnswerAt(_index)))
@@ -310,34 +295,5 @@ public partial class ExamViewModel : ViewModelBase
         HasUnanswered = _paper.UnansweredCount > 0;
         CanGoPrevious = _index > 0;
         CanGoNext = _index < _paper.Count - 1;
-    }
-
-    private void LoadImage(string? fileName)
-    {
-        FigureDescription = FigureDescriptions.For(fileName);
-
-        if (fileName is null)
-        {
-            SetFigure(null, null);
-            return;
-        }
-
-        try
-        {
-            SetFigure(
-                PathResolver.ReadImage(fileName, FigureTheme.Light),
-                PathResolver.ReadImage(fileName, FigureTheme.Dark));
-        }
-        catch (Exception)
-        {
-            SetFigure(null, null);
-        }
-    }
-
-    private void SetFigure(byte[]? light, byte[]? dark)
-    {
-        LightImageBytes = light;
-        DarkImageBytes = dark;
-        HasImage = light is not null || dark is not null;
     }
 }

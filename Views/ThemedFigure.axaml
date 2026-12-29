@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:nzart_quiz.ViewModels"
+             x:Class="nzart_quiz.Views.ThemedFigure"
+             x:DataType="vm:FigurePresenter">
+
+    <Image x:Name="FigureImage"
+           MaxWidth="420" MaxHeight="240"
+           HorizontalAlignment="Left"
+           Stretch="Uniform"
+           AutomationProperties.Name="{Binding Description}"
+           IsVisible="{Binding HasImage}" />
+</UserControl>

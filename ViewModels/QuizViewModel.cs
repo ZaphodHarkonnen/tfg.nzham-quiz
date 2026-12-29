@@ -102,24 +102,8 @@ public partial class QuizViewModel : ViewModelBase
     [ObservableProperty]
     public partial string QuestionText { get; set; } = "";
 
-    /// <summary>Figure image for the current question, light-theme rendering, or null.</summary>
-    [ObservableProperty]
-    public partial byte[]? LightImageBytes { get; set; }
-
-    /// <summary>Figure image for the current question, dark-theme rendering, or null.</summary>
-    [ObservableProperty]
-    public partial byte[]? DarkImageBytes { get; set; }
-
-    [ObservableProperty]
-    public partial bool HasImage { get; set; }
-
-    /// <summary>
-    /// Screen-reader description of the current figure (empty when there is
-    /// none). Bound to the figure's automation name so assistive technology can
-    /// announce what the diagram shows.
-    /// </summary>
-    [ObservableProperty]
-    public partial string FigureDescription { get; set; } = "";
+    /// <summary>The current question's figure, ready to bind in the view.</summary>
+    public FigurePresenter Figure { get; } = new();
 
     [ObservableProperty]
     public partial string ProgressText { get; set; } = "";
@@ -314,8 +298,7 @@ public partial class QuizViewModel : ViewModelBase
             IsEmpty = true;
             TopicName = "";
             QuestionText = "";
-            SetFigure(null, null);
-            FigureDescription = "";
+            Figure.Load(null);
             ProgressText = "No questions match the current filter.";
             return;
         }
@@ -325,47 +308,12 @@ public partial class QuizViewModel : ViewModelBase
         TopicName = next.TopicName;
         QuestionText = next.Prompt;
 
-        LoadImage(next.Img);
+        Figure.Load(next.Img);
 
         foreach (var option in ChoiceOption.Build(next, selectedChoice: null))
             Choices.Add(option);
 
         var eligible = _engine.Eligible(_bank.Questions, Filter).Count;
         ProgressText = $"{eligible} question{(eligible == 1 ? "" : "s")} available in the current filter";
-    }
-
-    /// <summary>
-    /// Loads the current question's figure for both themes from embedded
-    /// resources (or a file on disk as a fallback). Also updates
-    /// <see cref="FigureDescription"/> and <see cref="HasImage"/>.
-    /// </summary>
-    private void LoadImage(string? fileName)
-    {
-        FigureDescription = FigureDescriptions.For(fileName);
-
-        if (fileName is null)
-        {
-            SetFigure(null, null);
-            return;
-        }
-
-        try
-        {
-            SetFigure(
-                PathResolver.ReadImage(fileName, FigureTheme.Light),
-                PathResolver.ReadImage(fileName, FigureTheme.Dark));
-        }
-        catch (Exception)
-        {
-            // A missing or unreadable figure should never break the quiz.
-            SetFigure(null, null);
-        }
-    }
-
-    private void SetFigure(byte[]? light, byte[]? dark)
-    {
-        LightImageBytes = light;
-        DarkImageBytes = dark;
-        HasImage = light is not null || dark is not null;
     }
 }
