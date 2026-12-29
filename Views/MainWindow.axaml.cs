@@ -52,13 +52,19 @@ public partial class MainWindow : Window
             return button;
         }
 
+        // Cancel is the safe default and answers Escape; it also takes focus so a
+        // keyboard user can dismiss the dialog without tabbing.
+        var cancelButton = MakeButton("Cancel", false);
+        cancelButton.IsDefault = true;
+        cancelButton.IsCancel = true;
+
         var buttons = new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
             Spacing = 10,
         };
-        buttons.Children.Add(MakeButton("Cancel", false));
+        buttons.Children.Add(cancelButton);
         buttons.Children.Add(MakeButton("Delete", true));
 
         dialogRef.Content = new StackPanel
@@ -75,6 +81,8 @@ public partial class MainWindow : Window
                 buttons,
             },
         };
+
+        dialogRef.Opened += (_, _) => cancelButton.Focus();
 
         await dialogRef.ShowDialog(this);
         return result;

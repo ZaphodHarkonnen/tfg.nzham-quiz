@@ -130,13 +130,19 @@ public partial class ExamView : UserControl
             return button;
         }
 
+        // Keep working is the safe default and answers Escape; it also takes focus
+        // so a keyboard user can dismiss the dialog without tabbing.
+        var keepWorkingButton = MakeButton("Keep working", false);
+        keepWorkingButton.IsDefault = true;
+        keepWorkingButton.IsCancel = true;
+
         var buttons = new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
             Spacing = 10,
         };
-        buttons.Children.Add(MakeButton("Keep working", false));
+        buttons.Children.Add(keepWorkingButton);
         buttons.Children.Add(MakeButton("Submit anyway", true));
 
         dialog.Content = new StackPanel
@@ -154,6 +160,8 @@ public partial class ExamView : UserControl
                 buttons,
             },
         };
+
+        dialog.Opened += (_, _) => keepWorkingButton.Focus();
 
         var owner = TopLevel.GetTopLevel(this) as Window;
         if (owner is not null)
