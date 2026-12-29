@@ -55,6 +55,19 @@ public partial class QuizView : UserControl
     {
         if (e.PropertyName is nameof(QuizViewModel.LightImageBytes) or nameof(QuizViewModel.DarkImageBytes))
             UpdateImage();
+        else if (e.PropertyName is nameof(QuizViewModel.QuestionText))
+            FocusQuestion();
+    }
+
+    /// <summary>
+    /// Moves focus to the question heading when a new question is shown, so a
+    /// keyboard or screen-reader user starts at the question rather than on a
+    /// control that has just been replaced.
+    /// </summary>
+    private void FocusQuestion()
+    {
+        if (QuestionHeading.IsEffectivelyVisible)
+            QuestionHeading.Focus();
     }
 
     /// <summary>

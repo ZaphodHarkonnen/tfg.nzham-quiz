@@ -56,6 +56,19 @@ public partial class ExamView : UserControl
     {
         if (e.PropertyName is nameof(ExamViewModel.LightImageBytes) or nameof(ExamViewModel.DarkImageBytes))
             UpdateImage();
+        else if (e.PropertyName is nameof(ExamViewModel.QuestionText))
+            FocusQuestion();
+    }
+
+    /// <summary>
+    /// Moves focus to the question heading when the exam moves to a new question,
+    /// so a keyboard or screen-reader user starts at the question rather than on
+    /// a control that has just been replaced.
+    /// </summary>
+    private void FocusQuestion()
+    {
+        if (QuestionHeading.IsEffectivelyVisible)
+            QuestionHeading.Focus();
     }
 
     /// <summary>

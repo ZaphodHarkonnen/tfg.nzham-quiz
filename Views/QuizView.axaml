@@ -63,8 +63,10 @@
                            FontSize="12" FontWeight="SemiBold"
                            Foreground="{DynamicResource QuizTopicBrush}" />
 
-                <TextBlock Text="{Binding QuestionText}"
+                <TextBlock x:Name="QuestionHeading"
+                           Text="{Binding QuestionText}"
                            FontSize="20" TextWrapping="Wrap"
+                           Focusable="True" IsTabStop="False"
                            AutomationProperties.HeadingLevel="2" />
 
                 <Image x:Name="QuestionImage"
