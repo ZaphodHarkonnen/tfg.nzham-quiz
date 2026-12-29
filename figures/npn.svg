@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NPN bipolar junction transistor symbol.
+
+  Source of truth for the "npn" figure used by the NZART quiz question bank
+  (referenced as npn.jpg). Terminals are numbered to match the official exam
+  figure and its answer key: 1 = emitter (arrowed lead), 2 = base, 3 = collector.
+
+  Render to images/npn.png with packaging/build-figures.sh. Do not edit the PNG
+  by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 178 90" width="178" height="90"
+     role="img" aria-labelledby="npn-title npn-desc">
+  <title id="npn-title">NPN transistor symbol</title>
+  <desc id="npn-desc">Circuit symbol of an NPN bipolar junction transistor: a circle enclosing a thick vertical base bar. A horizontal lead runs from the left into the bar and is numbered 2 (the base). A lead runs diagonally up to the right to a vertical terminal at the top, numbered 3 (the collector). A lead runs diagonally down to the right to a vertical terminal at the bottom, numbered 1 (the emitter), and carries an arrowhead pointing away from the base.</desc>
+
+  <rect x="0" y="0" width="178" height="90" fill="#ffffff"/>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Envelope -->
+    <circle cx="48" cy="45" r="21"/>
+    <!-- Base lead in to the bar -->
+    <path d="M7 45 H41.5"/>
+    <!-- Collector lead: bar -> upper right -> vertical terminal -->
+    <path d="M41.5 37 L63 15.5 V1"/>
+    <!-- Emitter lead: bar -> lower right -> vertical terminal -->
+    <path d="M41.5 53 L63 74.5 V89"/>
+  </g>
+
+  <!-- Base bar (drawn thicker and separate) -->
+  <line x1="41.5" y1="31" x2="41.5" y2="59" stroke="#000000" stroke-width="4.5"/>
+
+  <!-- Emitter arrowhead, about half way along the emitter lead, pointing away from the base -->
+  <polygon points="52.25,63.75 44.33,60.35 48.85,55.83" fill="#000000"/>
+
+  <!-- Terminal numbers, positioned as in the official figure -->
+  <g fill="#000000" font-family="sans-serif" font-size="17">
+    <text x="11" y="62">2</text>
+    <text x="70" y="16">3</text>
+    <text x="70" y="80">1</text>
+  </g>
+</svg>
