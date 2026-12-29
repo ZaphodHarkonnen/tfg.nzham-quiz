@@ -57,7 +57,8 @@
 
     <DockPanel>
         <!-- Top navigation bar -->
-        <Border DockPanel.Dock="Top" Padding="16,12" Background="#1F2937">
+        <Border DockPanel.Dock="Top" Padding="16,12" Background="#1F2937"
+                AutomationProperties.LandmarkType="Navigation">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Left"
                            VerticalAlignment="Center"
@@ -112,6 +113,7 @@
         </Border>
 
         <!-- Active screen -->
-        <ContentControl Content="{Binding CurrentView}" />
+        <ContentControl Content="{Binding CurrentView}"
+                        AutomationProperties.LandmarkType="Main" />
     </DockPanel>
 </Window>

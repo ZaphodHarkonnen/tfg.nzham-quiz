@@ -49,7 +49,8 @@
 
             <!-- Start screen -->
             <StackPanel IsVisible="{Binding IsStart}" Spacing="12">
-                <TextBlock Text="Practice exam" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="Practice exam" FontSize="22" FontWeight="SemiBold"
+                           AutomationProperties.HeadingLevel="1" />
                 <TextBlock TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
                            Text="This is a practice exam of 60 questions, one from each part of the subject, in the same proportions as the real exam." />
                 <TextBlock TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
@@ -72,7 +73,8 @@
                 <TextBlock Text="{Binding TopicName}" FontSize="12" FontWeight="SemiBold"
                            Foreground="{DynamicResource QuizTopicBrush}" />
 
-                <TextBlock Text="{Binding QuestionText}" FontSize="20" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding QuestionText}" FontSize="20" TextWrapping="Wrap"
+                           AutomationProperties.HeadingLevel="2" />
 
                 <Image x:Name="QuestionImage"
                        MaxWidth="420" MaxHeight="240"
@@ -122,7 +124,8 @@
 
             <!-- Results -->
             <StackPanel IsVisible="{Binding IsResults}" Spacing="12">
-                <TextBlock Text="Results" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="Results" FontSize="22" FontWeight="SemiBold"
+                           AutomationProperties.HeadingLevel="1" />
                 <TextBlock Text="{Binding ResultHeading}" FontSize="18" FontWeight="SemiBold"
                            AutomationProperties.LiveSetting="Polite"
                            Classes.review-correct="{Binding Passed}"
@@ -134,7 +137,8 @@
                     <Button Content="Return to practice" Command="{Binding ExitCommand}" />
                 </StackPanel>
 
-                <TextBlock Text="Review" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock Text="Review" FontSize="16" FontWeight="SemiBold"
+                           AutomationProperties.HeadingLevel="2" />
                 <ItemsControl ItemsSource="{Binding Review}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:ExamReviewRow">

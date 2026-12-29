@@ -64,7 +64,8 @@
                            Foreground="{DynamicResource QuizTopicBrush}" />
 
                 <TextBlock Text="{Binding QuestionText}"
-                           FontSize="20" TextWrapping="Wrap" />
+                           FontSize="20" TextWrapping="Wrap"
+                           AutomationProperties.HeadingLevel="2" />
 
                 <Image x:Name="QuestionImage"
                        MaxWidth="420" MaxHeight="240"
