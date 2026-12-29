@@ -63,7 +63,8 @@
             <!-- Exam in progress -->
             <StackPanel IsVisible="{Binding IsInProgress}" Spacing="14">
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <TextBlock Text="{Binding ProgressText}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding ProgressText}" FontWeight="SemiBold"
+                               AutomationProperties.LiveSetting="Polite" />
                     <TextBlock Classes="muted" VerticalAlignment="Center"
                                Text="{Binding AnsweredCount, StringFormat='{}{0} answered'}" />
                 </StackPanel>
@@ -115,6 +116,7 @@
                 </StackPanel>
 
                 <TextBlock Classes="muted" IsVisible="{Binding HasUnanswered}"
+                           AutomationProperties.LiveSetting="Polite"
                            Text="{Binding UnansweredCount, StringFormat='{}{0} questions are still unanswered.'}" />
             </StackPanel>
 
@@ -122,6 +124,7 @@
             <StackPanel IsVisible="{Binding IsResults}" Spacing="12">
                 <TextBlock Text="Results" FontSize="22" FontWeight="SemiBold" />
                 <TextBlock Text="{Binding ResultHeading}" FontSize="18" FontWeight="SemiBold"
+                           AutomationProperties.LiveSetting="Polite"
                            Classes.review-correct="{Binding Passed}"
                            Classes.review-wrong="{Binding !Passed}" />
                 <TextBlock Text="{Binding ScoreText}" />

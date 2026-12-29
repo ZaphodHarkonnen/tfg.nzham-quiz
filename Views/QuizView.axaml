@@ -104,6 +104,7 @@
                     <StackPanel Spacing="4">
                         <TextBlock Text="{Binding FeedbackText}"
                                    TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite"
                                    Classes.feedback-correct="{Binding WasCorrect}"
                                    Classes.feedback-wrong="{Binding !WasCorrect}"
                                    Classes.feedback-skipped="{Binding WasSkipped}" />
