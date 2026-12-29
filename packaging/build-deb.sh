@@ -34,6 +34,11 @@ STAGE="$REPO_ROOT/artifacts/deb-$RID"
 PKG_ROOT="$STAGE/${APP_NAME}_${VERSION}_${ARCH}"
 
 echo ">> Publishing $RID (version $VERSION)"
+# Publish into a clean directory. A second publish into a directory that already
+# holds a previous single-file build drops the loose native libraries (such as
+# libSkiaSharp.so) instead of copying them, which yields a package that cannot
+# start. Removing the directory first keeps the output correct on every build.
+rm -rf "$PUBLISH_DIR"
 dotnet publish "$REPO_ROOT/nzart-quiz.csproj" \
   -c Release \
   -r "$RID" \
