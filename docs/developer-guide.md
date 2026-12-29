@@ -88,6 +88,44 @@ shortcuts do nothing while the statistics or practice exam screen is showing.
 Commands that also have a button carry a `CanExecute` condition — for example
 *next question* only runs once the question has been answered.
 
+The top navigation buttons also have access keys (`Alt+P`, `Alt+E`, `Alt+S`),
+declared with an underscore in their `Content` and described with
+`AutomationProperties.AccessKey`.
+
+## Accessibility
+
+The app exposes itself to assistive technology through Avalonia's automation
+peers. Keep these points in mind when changing the views:
+
+- **Accessible names.** Any control whose content is not plain text needs an
+  explicit `AutomationProperties.Name`. The choice buttons hold a letter and the
+  choice text in a panel, so they bind to `ChoiceOption.AutomationName`. The
+  arrow-bearing Previous/Next/Skip buttons are named, and the Focus combo box is
+  tied to its label with `AutomationProperties.LabeledBy`.
+- **Live regions.** Text that changes at runtime — the answer feedback, the exam
+  progress, the unanswered warning and the result — is marked
+  `AutomationProperties.LiveSetting="Polite"`, so a screen reader announces it
+  when it appears.
+- **Landmarks and headings.** The top bar is a `Navigation` landmark, the active
+  screen is `Main`, and the screen titles, the question prompt and the Review
+  heading carry a heading level, so users can jump between regions and headings.
+- **Colour contrast.** The feedback and topic colours are theme resources in
+  `App.axaml` (`QuizCorrectBrush`, `QuizWrongBrush`, `QuizSkippedBrush`,
+  `QuizTopicBrush`), chosen to meet the WCAG AA 4.5:1 ratio for normal text in
+  both themes. Do not hard-code text colours in the views; add a themed resource
+  instead.
+- **Focus.** When a new question is shown, focus moves to the question heading (a
+  focusable, non-tab-stop `TextBlock`), so a keyboard or screen-reader user
+  starts at the question. The confirmation dialogs default to the safe action
+  and take focus when they open.
+- **Statistics tables.** The lists are named and their column-heading rows
+  labelled, but they are plain grids, so a screen reader reads each row as loose
+  text. Moving to `Avalonia.Controls.DataGrid` would give real table semantics if
+  the tables ever need to be read column by column.
+
+Test with the platform screen reader — **Orca** on Linux or **Narrator** on
+Windows — and keep the keyboard path working for every action.
+
 ## Data
 
 The question bank in `data/nzart.json` and the figures in `images/` are the
