@@ -21,7 +21,7 @@ static class QuizViewModelTests
                 quiz.Choices.All(c => c.AutomationName == $"{c.Letter}) {c.Text}"));
 
             // Answer correctly.
-            var correctChoice = quiz.Choices.First(c => c.Index == FindAnswer(quiz, bank));
+            var correctChoice = quiz.Choices.First(c => c.Index == quiz.CurrentQuestion!.Answer);
             quiz.SelectChoiceCommand.Execute(correctChoice);
 
             runner.Check("correct answer registers", quiz.HasAnswered && quiz.WasCorrect);
@@ -31,14 +31,14 @@ static class QuizViewModelTests
             runner.Check("no wrong highlight on success", quiz.Choices.All(c => !c.IsWrongChoice));
 
             // Next question should reset state.
-            var firstQid = FindQid(bank, quiz.QuestionText);
+            var firstQid = quiz.CurrentQuestion!.Qid;
             quiz.NextQuestionCommand.Execute(null);
             runner.Check("next clears feedback", !quiz.HasAnswered && !quiz.WasCorrect);
             runner.Check("next loads a different question",
-                quiz.QuestionText != "" && FindQid(bank, quiz.QuestionText) != firstQid);
+                quiz.CurrentQuestion is not null && quiz.CurrentQuestion.Qid != firstQid);
 
             // Force a wrong answer: pick any choice that is not correct.
-            var answerIdx = FindAnswer(quiz, bank);
+            var answerIdx = quiz.CurrentQuestion!.Answer;
             var wrongChoice = quiz.Choices.First(c => c.Index != answerIdx);
             quiz.SelectChoiceCommand.Execute(wrongChoice);
             runner.Check("wrong answer registers", quiz.HasAnswered && !quiz.WasCorrect);
@@ -53,21 +53,21 @@ static class QuizViewModelTests
 
             // Number-key selection: SelectByIndex drives the same submit path.
             quiz.NextQuestionCommand.Execute(null);
-            var keyAnswerIdx = FindAnswer(quiz, bank);
+            var keyAnswerIdx = quiz.CurrentQuestion!.Answer;
             runner.Check("number key selects a valid choice", quiz.SelectByIndex(keyAnswerIdx));
             runner.Check("number key answer registers", quiz.HasAnswered && quiz.WasCorrect);
             runner.Check("number key rejects out-of-range index", !quiz.SelectByIndex(99));
             runner.Check("number key ignored after answering", !quiz.SelectByIndex(1));
 
             quiz.NextQuestionCommand.Execute(null);
-            var wrongIdx = FindAnswer(quiz, bank) == 1 ? 2 : 1;
+            var wrongIdx = quiz.CurrentQuestion!.Answer == 1 ? 2 : 1;
             runner.Check("number key wrong answer registers", quiz.SelectByIndex(wrongIdx) && !quiz.WasCorrect);
             runner.Check("number key marks wrong choice", quiz.Choices.Single(c => c.IsWrongChoice).Index == wrongIdx);
 
             // Skipping: reveals the answer, marks the question seen, counts as a skip.
             quiz.NextQuestionCommand.Execute(null);
-            var skippedQid = FindQid(bank, quiz.QuestionText);
-            var skippedAnswerIdx = FindAnswer(quiz, bank);
+            var skippedQid = quiz.CurrentQuestion!.Qid;
+            var skippedAnswerIdx = quiz.CurrentQuestion.Answer;
             runner.Check("skip succeeds on an unanswered question", quiz.Skip());
             runner.Check("skip marks the question as answered state", quiz.HasAnswered);
             runner.Check("skip is not counted as correct", !quiz.WasCorrect);
@@ -98,7 +98,7 @@ static class QuizViewModelTests
             var picksAllCorrectTopic = Enumerable.Range(0, 25).All(_ =>
             {
                 quiz.NextQuestionCommand.Execute(null);
-                return FindTopic(bank, quiz.QuestionText) == firstTopicSlug;
+                return quiz.CurrentQuestion!.TopicSlug == firstTopicSlug;
             });
             runner.Check("topic filter is respected across picks", picksAllCorrectTopic);
 
@@ -133,15 +133,4 @@ static class QuizViewModelTests
             quiz.IsActive = true;
         });
     }
-
-    // The view model does not expose the current question, so the tests look it up
-    // by prompt text. Recommendation 19 will replace this with a direct seam.
-    private static int FindAnswer(QuizViewModel quiz, QuestionBank bank)
-        => bank.Questions.First(q => q.Prompt == quiz.QuestionText).Answer;
-
-    private static string FindQid(QuestionBank bank, string prompt)
-        => bank.Questions.First(q => q.Prompt == prompt).Qid;
-
-    private static string FindTopic(QuestionBank bank, string prompt)
-        => bank.Questions.First(q => q.Prompt == prompt).TopicSlug;
 }

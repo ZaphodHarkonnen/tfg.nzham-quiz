@@ -41,5 +41,56 @@ static class MigrationTests
             migrated.RecordSkip("regulations-1");
             runner.Check("skip works on a migrated database", migrated.GetAllStats()["regulations-1"].Skipped == 1);
         });
+
+        runner.Group("Schema migration edge cases", () =>
+        {
+            // Already at the current version: data is kept and the version stays.
+            var currentPath = context.NewDatabasePath();
+            using (var store = new StatsStore(currentPath))
+                store.RecordAttempt("regulations-1", 1, isCorrect: true);
+            using (var reopened = new StatsStore(currentPath))
+                runner.Check("reopening a current database keeps its data",
+                    reopened.GetAllStats()["regulations-1"].Correct == 1);
+
+            // A database from a newer build opens and is not downgraded.
+            var newerPath = context.NewDatabasePath();
+            ExecuteRaw(newerPath, """
+                CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                CREATE TABLE question_stats (
+                    qid TEXT PRIMARY KEY, correct INTEGER NOT NULL DEFAULT 0,
+                    wrong INTEGER NOT NULL DEFAULT 0, skipped INTEGER NOT NULL DEFAULT 0,
+                    last_seen TEXT, last_result INTEGER);
+                INSERT INTO meta(key, value) VALUES ('schema_version', '99');
+                """);
+
+            using (var store = new StatsStore(newerPath))
+                store.RecordAttempt("regulations-1", 1, isCorrect: true);
+            runner.Check("a newer-than-supported database is not downgraded",
+                ReadSchemaVersion(newerPath) == "99");
+        });
     }
+
+    private static void ExecuteRaw(string path, string sql)
+    {
+        using var connection = new SqliteConnection(ConnectionString(path));
+        connection.Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.ExecuteNonQuery();
+    }
+
+    private static string? ReadSchemaVersion(string path)
+    {
+        using var connection = new SqliteConnection(ConnectionString(path));
+        connection.Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT value FROM meta WHERE key = 'schema_version';";
+        return cmd.ExecuteScalar() as string;
+    }
+
+    private static string ConnectionString(string path) => new SqliteConnectionStringBuilder
+    {
+        DataSource = path,
+        Mode = SqliteOpenMode.ReadWriteCreate,
+    }.ToString();
 }

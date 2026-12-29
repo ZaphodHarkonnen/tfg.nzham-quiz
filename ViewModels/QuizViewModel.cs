@@ -92,6 +92,9 @@ public partial class QuizViewModel : ViewModelBase
 
     public QuestionBank Bank => _bank;
 
+    /// <summary>The question currently on screen, or null when none match the filter.</summary>
+    public Question? CurrentQuestion => _current;
+
     public QuestionFilter Filter { get; set; }
 
     public ObservableCollection<ChoiceOption> Choices { get; } = new();

@@ -36,4 +36,23 @@ sealed class TestRunner
         if (!ok)
             _failures++;
     }
+
+    /// <summary>Checks that an action throws the expected exception type.</summary>
+    public void CheckThrows<TException>(string label, Action action)
+        where TException : Exception
+    {
+        try
+        {
+            action();
+            Check($"{label} throws {typeof(TException).Name}", false);
+        }
+        catch (TException)
+        {
+            Check($"{label} throws {typeof(TException).Name}", true);
+        }
+        catch (Exception ex)
+        {
+            Check($"{label} throws {typeof(TException).Name} (got {ex.GetType().Name})", false);
+        }
+    }
 }

@@ -1,3 +1,4 @@
+using System.Text;
 using nzart_quiz.Services;
 
 namespace nzart_quiz.tests;
@@ -22,5 +23,46 @@ static class LoaderTests
             runner.Check("an image question resolves to an existing file",
                 bank.Questions.Where(q => q.Img is not null).All(q => File.Exists(PathResolver.ResolveImage(q.Img!))));
         });
+
+        runner.Group("Loader validation", () =>
+        {
+            runner.CheckThrows<QuestionBankLoader.QuestionBankException>("rejects an empty bank",
+                () => Load("""{"questionBank":[]}"""));
+            runner.CheckThrows<QuestionBankLoader.QuestionBankException>("rejects a topic without a slug",
+                () => Load("""
+                    {"questionBank":[{"id":1,"topic":"Regulations","slug":"","weight":1,
+                     "questionSet":[{"id":1,"question":"Q?","choices":["a","b"],"answer":1}]}]}
+                    """));
+            runner.CheckThrows<QuestionBankLoader.QuestionBankException>("rejects a question with one choice",
+                () => Load("""
+                    {"questionBank":[{"id":1,"topic":"Regulations","slug":"regulations","weight":1,
+                     "questionSet":[{"id":1,"question":"Q?","choices":["a"],"answer":1}]}]}
+                    """));
+            runner.CheckThrows<QuestionBankLoader.QuestionBankException>("rejects an out-of-range answer",
+                () => Load("""
+                    {"questionBank":[{"id":1,"topic":"Regulations","slug":"regulations","weight":1,
+                     "questionSet":[{"id":1,"question":"Q?","choices":["a","b"],"answer":3}]}]}
+                    """));
+            runner.CheckThrows<QuestionBankLoader.QuestionBankException>("rejects a question with no text",
+                () => Load("""
+                    {"questionBank":[{"id":1,"topic":"Regulations","slug":"regulations","weight":1,
+                     "questionSet":[{"id":1,"question":"","choices":["a","b"],"answer":1}]}]}
+                    """));
+            runner.CheckThrows<QuestionBankLoader.QuestionBankException>("rejects a duplicate question id",
+                () => Load("""
+                    {"questionBank":[{"id":1,"topic":"Regulations","slug":"regulations","weight":1,
+                     "questionSet":[{"id":1,"question":"Q1","choices":["a","b"],"answer":1},
+                                    {"id":1,"question":"Q2","choices":["a","b"],"answer":1}]}]}
+                    """));
+            runner.CheckThrows<QuestionBankLoader.QuestionBankException>("reports malformed JSON",
+                () => Load("{ not json"));
+        });
+    }
+
+    private static void Load(string json)
+    {
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        QuestionBankLoader.Load(stream, "test bank");
     }
 }
+

@@ -66,7 +66,8 @@ internal static class StatsSchema
     /// time. A fresh database reports version 0 and runs every step. Version 2
     /// added the 'skipped' columns to databases created before skipping existed;
     /// version 3 added the exam_attempts table, which the CREATE TABLE IF NOT
-    /// EXISTS above already creates, so it needs no step here.
+    /// EXISTS above already creates, so it needs no step here. A database from a
+    /// newer build is left as it is rather than downgraded.
     /// </summary>
     private static void Migrate(SqliteConnection connection)
     {
@@ -78,7 +79,8 @@ internal static class StatsSchema
             AddColumnIfMissing(connection, "attempts", "skipped");
         }
 
-        WriteVersion(connection, Version);
+        if (version < Version)
+            WriteVersion(connection, Version);
     }
 
     private static int ReadVersion(SqliteConnection connection)
