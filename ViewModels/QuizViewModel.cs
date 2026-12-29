@@ -14,6 +14,14 @@ public partial class ChoiceOption : ObservableObject
     public required string Text { get; init; }
     public required string Letter { get; init; } // a, b, c, d ...
 
+    /// <summary>
+    /// The accessible name announced for this choice, for example "a) A
+    /// resistor". The button content is a panel of a letter and text rather than
+    /// a plain string, so the name is supplied explicitly instead of relying on
+    /// the automation peer to derive it from the content.
+    /// </summary>
+    public string AutomationName => $"{Letter}) {Text}";
+
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
 

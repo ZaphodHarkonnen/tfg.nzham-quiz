@@ -243,6 +243,8 @@ using (var store = new StatsStore(dbPath))
     Check("can go next on the first question", exam.CanGoNext);
     Check("all questions start unanswered", exam.AnsweredCount == 0 && exam.UnansweredCount == 60);
     Check("unanswered warning shows", exam.HasUnanswered);
+    Check("exam choices carry an accessible name of letter and text",
+        exam.Choices.All(c => c.AutomationName == $"{c.Letter}) {c.Text}"));
 
     exam.SelectChoiceCommand.Execute(exam.Choices[0]);
     Check("selecting a choice records an answer", exam.AnsweredCount == 1);
@@ -309,6 +311,8 @@ using (var store = new StatsStore(dbPath))
 
     Check("quiz starts unanswered", !quiz.HasAnswered && quiz.Choices.Count == 4);
     Check("quiz shows a topic and prompt", quiz.TopicName.Length > 0 && quiz.QuestionText.Length > 0);
+    Check("quiz choices carry an accessible name of letter and text",
+        quiz.Choices.All(c => c.AutomationName == $"{c.Letter}) {c.Text}"));
 
     // Find and click the correct choice.
     var correctChoice = quiz.Choices.First(c => c.Index == FindAnswer(quiz, bank));

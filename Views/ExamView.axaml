@@ -86,6 +86,7 @@
                             <Border Classes="choice"
                                     Classes.selected="{Binding IsSelected}">
                                 <Button Classes="choiceButton"
+                                        AutomationProperties.Name="{Binding AutomationName}"
                                         Command="{Binding $parent[ItemsControl].DataContext.SelectChoiceCommand}"
                                         CommandParameter="{Binding}">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
