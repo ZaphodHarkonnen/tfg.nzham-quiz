@@ -73,6 +73,20 @@ The question bank and figures are compiled into the binary as embedded
 resources, so an installed copy runs without any nearby data folder. They are
 still read from disk when an explicit path is supplied.
 
+## Keyboard shortcuts
+
+The quiz's keyboard shortcuts — answer with a number key (1-9, top row or numeric
+keypad) or a letter key (a-f), **S** to skip, and **Enter** or **Space** to
+continue — are declared as `KeyBinding` components in `Views/MainWindow.axaml`
+rather than handled in code. They are set on the window so that they work
+whatever currently has focus, and they call the quiz view model's commands.
+
+Because they are window-wide, each command is gated on the quiz being the screen
+on display (`QuizViewModel.IsActive`, kept in step by `MainViewModel`), so the
+shortcuts do nothing while the statistics or practice exam screen is showing.
+Commands that also have a button carry a `CanExecute` condition — for example
+*next question* only runs once the question has been answered.
+
 ## Data
 
 The question bank in `data/nzart.json` and the figures in `images/` are the

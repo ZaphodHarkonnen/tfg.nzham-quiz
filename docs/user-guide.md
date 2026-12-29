@@ -116,7 +116,7 @@ The program will not show you the same question twice in a row.
 | Key | What it does |
 | --- | --- |
 | **a**, **b**, **c**, **d** | Choose the answer with that letter |
-| **1**, **2**, **3**, **4** | Choose the answer with that number |
+| **1**, **2**, **3**, **4** | Choose the answer with that number (on the top row or the number pad) |
 | **S** | Skip the current question and show the correct answer |
 | **Enter** or **Space** | Go to the next question (after you have answered or skipped) |
 
