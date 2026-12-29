@@ -59,11 +59,12 @@ nzart-quiz/
 ├── Services/            Data loading, statistics store, quiz selection, embedded resources
 ├── ViewModels/          MVVM view models (no Avalonia dependency — unit-testable)
 ├── Views/               Avalonia XAML views
-├── data/nzart.json      Question bank (600 questions, 30 topics)
-├── images/              Figure images referenced by some questions
+├── data/                nzart.json (question bank) and figure-descriptions.json
+├── figures/             SVG masters for the question figures (source of truth)
+├── images/              Figure images: rendered .png plus the original .jpg scans
 ├── Assets/              Application icons
 ├── docs/                This guide, the user guide and design notes
-├── packaging/           Installer scripts, version helper and screenshot tools
+├── packaging/           Installer scripts, version helper, screenshot and figure tools
 ├── tools/               Developer utilities (screenshot data seeder)
 ├── .github/workflows/   Release pipeline
 └── tests/SmokeTests/    Test harness
@@ -101,6 +102,27 @@ Two details matter when working with the data:
 - Question `id` values are only unique *within* a topic, so the application keys
   everything on a global id of the form `<topic-slug>-<id>` (for example
   `regulations-3`). Never key statistics on the local `id`.
+
+## Figure images
+
+Some questions show a figure. The originals are low-resolution greyscale JPEG
+scans in `images/*.jpg`; they are the authoritative content, so do not edit them.
+
+Each figure is being recreated as an SVG master under `figures/`.
+`packaging/build-figures.sh` renders those masters to high-resolution PNGs in
+`images/` and writes the accessibility descriptions to
+`data/figure-descriptions.json` from each SVG's `<desc>` element, so the SVG
+stays the single source of truth for the figure. Both the PNG and the
+descriptions file are generated — edit the SVG and re-run the script, never edit
+the generated files by hand.
+
+At runtime `Services/PathResolver` prefers a rendered `.png` over the original
+`.jpg` for a figure, falling back to the scan where no master exists yet. The
+descriptions are read by `Services/FigureDescriptions` and bound to the figure's
+`AutomationProperties.Name`, so a screen reader announces what the diagram
+shows. Reproduce every label in a redrawn figure exactly — terminal numbers,
+element letters and block names are all referenced by the questions and their
+answers.
 
 ## The practice exam
 
@@ -170,6 +192,13 @@ To build the Linux package locally:
 
 ```bash
 ./packaging/build-deb.sh 1.2.3 linux-x64
+```
+
+The question figures are regenerated from their SVG masters, and the
+accessibility descriptions refreshed, with:
+
+```bash
+./packaging/build-figures.sh
 ```
 
 Version handling lives in [`packaging/version.sh`](../packaging/version.sh),
