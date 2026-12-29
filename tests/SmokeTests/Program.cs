@@ -11,6 +11,12 @@ void Check(string label, bool ok)
     if (!ok) failures++;
 }
 
+static bool IsPng(byte[]? bytes) =>
+    bytes is { Length: > 3 } && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47;
+
+static bool IsJpeg(byte[]? bytes) =>
+    bytes is { Length: > 3 } && bytes[0] == 0xFF && bytes[1] == 0xD8;
+
 var dataPath = Path.Combine(AppContext.BaseDirectory, "data", "nzart.json");
 
 // --- loader ---------------------------------------------------------------
@@ -36,12 +42,17 @@ using (var embeddedBankStream = EmbeddedResources.OpenQuestionBank())
 }
 Check("every question's figure is readable from embedded resources",
     bank.Questions.Where(q => q.Img is not null).All(q => PathResolver.ReadImage(q.Img!) is { Length: > 0 }));
-var npn = PathResolver.ReadImage("npn.jpg");
-Check("a figure with an SVG master resolves to the rendered PNG",
-    npn is { Length: > 3 } && npn[0] == 0x89 && npn[1] == 0x50 && npn[2] == 0x4E && npn[3] == 0x47);
+var npnLight = PathResolver.ReadImage("npn.jpg", FigureTheme.Light);
+var npnDark = PathResolver.ReadImage("npn.jpg", FigureTheme.Dark);
+Check("a figure with an SVG master resolves to a rendered PNG for each theme",
+    IsPng(npnLight) && IsPng(npnDark));
+Check("the light and dark renderings are different images",
+    npnLight is not null && npnDark is not null && !npnLight.SequenceEqual(npnDark));
 var npnJpg = EmbeddedResources.ReadImage("npn.jpg");
-Check("the original JPEG scan is still bundled",
-    npnJpg is { Length: > 3 } && npnJpg[0] == 0xFF && npnJpg[1] == 0xD8);
+Check("the original JPEG scan is still bundled", IsJpeg(npnJpg));
+Check("a figure without a master falls back to the scan for both themes",
+    IsJpeg(PathResolver.ReadImage("hfsta.jpg", FigureTheme.Light)) &&
+    IsJpeg(PathResolver.ReadImage("hfsta.jpg", FigureTheme.Dark)));
 Check("unknown image returns null", PathResolver.ReadImage("does-not-exist.png") is null);
 Check("embedded image lookup is case-insensitive", PathResolver.ReadImage("NPN.JPG") is { Length: > 0 });
 Check("a figure description is available for the recreated figure",
@@ -412,7 +423,8 @@ using (var store = new StatsStore(dbPath))
     for (var seed = 1; seed <= 600 && description is null; seed++)
     {
         var probe = new QuizViewModel(bank, new QuizEngine(seed), store);
-        if (probe.HasImage && probe.FigureDescription.Length > 0)
+        if (probe.HasImage && probe.FigureDescription.Length > 0 &&
+            probe.LightImageBytes is not null && probe.DarkImageBytes is not null)
             description = probe.FigureDescription;
     }
 

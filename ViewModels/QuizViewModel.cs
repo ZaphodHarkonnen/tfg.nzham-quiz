@@ -63,9 +63,13 @@ public partial class QuizViewModel : ViewModelBase
     [ObservableProperty]
     public partial string QuestionText { get; set; } = "";
 
-    /// <summary>Figure image for the current question as encoded bytes, or null.</summary>
+    /// <summary>Figure image for the current question, light-theme rendering, or null.</summary>
     [ObservableProperty]
-    public partial byte[]? ImageBytes { get; set; }
+    public partial byte[]? LightImageBytes { get; set; }
+
+    /// <summary>Figure image for the current question, dark-theme rendering, or null.</summary>
+    [ObservableProperty]
+    public partial byte[]? DarkImageBytes { get; set; }
 
     [ObservableProperty]
     public partial bool HasImage { get; set; }
@@ -271,8 +275,7 @@ public partial class QuizViewModel : ViewModelBase
             IsEmpty = true;
             TopicName = "";
             QuestionText = "";
-            ImageBytes = null;
-            HasImage = false;
+            SetFigure(null, null);
             FigureDescription = "";
             ProgressText = "No questions match the current filter.";
             return;
@@ -283,7 +286,7 @@ public partial class QuizViewModel : ViewModelBase
         TopicName = next.TopicName;
         QuestionText = next.Prompt;
 
-        ImageBytes = LoadImage(next.Img);
+        LoadImage(next.Img);
 
         for (var i = 0; i < next.Choices.Count; i++)
         {
@@ -300,32 +303,37 @@ public partial class QuizViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Loads a figure image from embedded resources (or a file on disk as a
-    /// fallback) as encoded bytes. Returns null when the question has no figure
-    /// or the figure cannot be read. Also updates <see cref="HasImage"/> and
-    /// <see cref="FigureDescription"/>.
+    /// Loads the current question's figure for both themes from embedded
+    /// resources (or a file on disk as a fallback). Also updates
+    /// <see cref="FigureDescription"/> and <see cref="HasImage"/>.
     /// </summary>
-    private byte[]? LoadImage(string? fileName)
+    private void LoadImage(string? fileName)
     {
         FigureDescription = FigureDescriptions.For(fileName);
 
         if (fileName is null)
         {
-            HasImage = false;
-            return null;
+            SetFigure(null, null);
+            return;
         }
 
         try
         {
-            var bytes = PathResolver.ReadImage(fileName);
-            HasImage = bytes is not null;
-            return bytes;
+            SetFigure(
+                PathResolver.ReadImage(fileName, FigureTheme.Light),
+                PathResolver.ReadImage(fileName, FigureTheme.Dark));
         }
         catch (Exception)
         {
             // A missing or unreadable figure should never break the quiz.
-            HasImage = false;
-            return null;
+            SetFigure(null, null);
         }
+    }
+
+    private void SetFigure(byte[]? light, byte[]? dark)
+    {
+        LightImageBytes = light;
+        DarkImageBytes = dark;
+        HasImage = light is not null || dark is not null;
     }
 }

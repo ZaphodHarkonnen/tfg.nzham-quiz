@@ -82,8 +82,13 @@ public partial class ExamViewModel : ViewModelBase
     [ObservableProperty]
     public partial string QuestionText { get; set; } = "";
 
+    /// <summary>Figure image for the current question, light-theme rendering, or null.</summary>
     [ObservableProperty]
-    public partial byte[]? ImageBytes { get; set; }
+    public partial byte[]? LightImageBytes { get; set; }
+
+    /// <summary>Figure image for the current question, dark-theme rendering, or null.</summary>
+    [ObservableProperty]
+    public partial byte[]? DarkImageBytes { get; set; }
 
     [ObservableProperty]
     public partial bool HasImage { get; set; }
@@ -298,7 +303,7 @@ public partial class ExamViewModel : ViewModelBase
 
         TopicName = question.TopicName;
         QuestionText = question.Prompt;
-        ImageBytes = LoadImage(question.Img);
+        LoadImage(question.Img);
 
         Choices.Clear();
         for (var i = 0; i < question.Choices.Count; i++)
@@ -320,26 +325,32 @@ public partial class ExamViewModel : ViewModelBase
         CanGoNext = _index < _paper.Count - 1;
     }
 
-    private byte[]? LoadImage(string? fileName)
+    private void LoadImage(string? fileName)
     {
         FigureDescription = FigureDescriptions.For(fileName);
 
         if (fileName is null)
         {
-            HasImage = false;
-            return null;
+            SetFigure(null, null);
+            return;
         }
 
         try
         {
-            var bytes = PathResolver.ReadImage(fileName);
-            HasImage = bytes is not null;
-            return bytes;
+            SetFigure(
+                PathResolver.ReadImage(fileName, FigureTheme.Light),
+                PathResolver.ReadImage(fileName, FigureTheme.Dark));
         }
         catch (Exception)
         {
-            HasImage = false;
-            return null;
+            SetFigure(null, null);
         }
+    }
+
+    private void SetFigure(byte[]? light, byte[]? dark)
+    {
+        LightImageBytes = light;
+        DarkImageBytes = dark;
+        HasImage = light is not null || dark is not null;
     }
 }

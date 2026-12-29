@@ -18,14 +18,15 @@ public static class PathResolver
     public static string DefaultDataPath => Path.Combine(AppDirectory, "data", "nzart.json");
 
     /// <summary>
-    /// Returns the bytes of a figure image, preferring the embedded copy and
-    /// falling back to a file on disk. A rendered <c>.png</c> (from the SVG
-    /// master) is preferred over the original <c>.jpg</c> scan. Returns null when
-    /// the image is missing.
+    /// Returns the bytes of a figure image for the given theme, preferring the
+    /// embedded copy and falling back to a file on disk. A themed rendering
+    /// <c>&lt;name&gt;.light.png</c> or <c>&lt;name&gt;.dark.png</c> is preferred
+    /// over the original <c>&lt;name&gt;.jpg</c> scan. Returns null when the image
+    /// is missing.
     /// </summary>
-    public static byte[]? ReadImage(string fileName)
+    public static byte[]? ReadImage(string fileName, FigureTheme theme = FigureTheme.Light)
     {
-        foreach (var candidate in Candidates(fileName))
+        foreach (var candidate in Candidates(fileName, theme))
         {
             var embedded = EmbeddedResources.ReadImage(candidate);
             if (embedded is not null)
@@ -43,9 +44,9 @@ public static class PathResolver
     }
 
     /// <summary>Absolute path to a figure file, or the bundled filename when not found.</summary>
-    public static string ResolveImage(string fileName)
+    public static string ResolveImage(string fileName, FigureTheme theme = FigureTheme.Light)
     {
-        foreach (var candidate in Candidates(fileName))
+        foreach (var candidate in Candidates(fileName, theme))
         {
             foreach (var dir in ImageSearchDirectories())
             {
@@ -58,16 +59,16 @@ public static class PathResolver
     }
 
     /// <summary>
-    /// Figure files to try, in order of preference: a rendered <c>.png</c> (from
-    /// the SVG master) first, then the given name (usually the original
-    /// <c>.jpg</c> scan).
+    /// Figure files to try, in order of preference: a themed rendering
+    /// (<c>&lt;name&gt;.light.png</c> or <c>&lt;name&gt;.dark.png</c>, from the
+    /// SVG master) first, then the given name (usually the original <c>.jpg</c>
+    /// scan).
     /// </summary>
-    private static IEnumerable<string> Candidates(string fileName)
+    private static IEnumerable<string> Candidates(string fileName, FigureTheme theme)
     {
-        var png = Path.ChangeExtension(fileName, ".png");
-        if (!string.Equals(png, fileName, StringComparison.OrdinalIgnoreCase))
-            yield return png;
-
+        var baseName = Path.GetFileNameWithoutExtension(fileName);
+        var suffix = theme == FigureTheme.Dark ? "dark" : "light";
+        yield return $"{baseName}.{suffix}.png";
         yield return fileName;
     }
 
