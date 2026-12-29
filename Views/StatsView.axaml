@@ -37,7 +37,8 @@
                 <DockPanel>
                     <!-- Column headers -->
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="170,*,80,70,70,80,140"
-                          Margin="8,6" IsHitTestVisible="False">
+                          Margin="8,6" IsHitTestVisible="False"
+                          AutomationProperties.Name="Columns: Topic, Question, Correct, Wrong, Skipped, Success, Last seen">
                         <TextBlock Grid.Column="0" Text="Topic" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="1" Text="Question" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="2" Text="Correct" FontWeight="SemiBold" />
@@ -48,7 +49,8 @@
                     </Grid>
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding Rows}"
-                                      HorizontalAlignment="Stretch">
+                                      HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="Statistics by question">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="vm:QuestionStatRow">
                                     <Grid ColumnDefinitions="170,*,80,70,70,80,140" Margin="8,3">
@@ -69,7 +71,8 @@
             <TabItem Header="By topic">
                 <DockPanel>
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,100,80,80,70,70,90"
-                          Margin="8,6" IsHitTestVisible="False">
+                          Margin="8,6" IsHitTestVisible="False"
+                          AutomationProperties.Name="Columns: Topic, Seen, Total, Correct, Wrong, Skipped, Success">
                         <TextBlock Grid.Column="0" Text="Topic" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="1" Text="Seen" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="2" Text="Total" FontWeight="SemiBold" />
@@ -80,7 +83,8 @@
                     </Grid>
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding TopicRows}"
-                                      HorizontalAlignment="Stretch">
+                                      HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="Statistics by topic">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="vm:TopicStatRow">
                                     <Grid ColumnDefinitions="*,100,80,80,70,70,90" Margin="8,3">
@@ -105,6 +109,7 @@
                                Text="No practice exams have been completed yet." />
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="200,120,110,120,*"
                           Margin="8,6" IsHitTestVisible="False"
+                          AutomationProperties.Name="Columns: When, Score, Percentage, Time taken, Result"
                           IsVisible="{Binding HasExamAttempts}">
                         <TextBlock Grid.Column="0" Text="When" FontWeight="SemiBold" />
                         <TextBlock Grid.Column="1" Text="Score" FontWeight="SemiBold" />
@@ -114,7 +119,8 @@
                     </Grid>
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding ExamRows}"
-                                      HorizontalAlignment="Stretch">
+                                      HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="Completed practice exams">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="vm:ExamAttemptRow">
                                     <Grid ColumnDefinitions="200,120,110,120,*" Margin="8,3">
