@@ -115,9 +115,11 @@
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <Button Content="Skip this question (S)"
+                            AutomationProperties.Name="Skip this question"
                             Command="{Binding SkipQuestionCommand}"
                             IsEnabled="{Binding !HasAnswered}" />
                     <Button Content="Next question ▶"
+                            AutomationProperties.Name="Next question"
                             Command="{Binding NextQuestionCommand}"
                             IsEnabled="{Binding HasAnswered}"
                             FontWeight="SemiBold" />

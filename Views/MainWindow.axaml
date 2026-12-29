@@ -65,13 +65,16 @@
                            Text="NZART Amateur Radio Quiz" />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8"
                             HorizontalAlignment="Right">
-                    <Button Content="Practice"
+                    <Button Content="_Practice"
+                            AutomationProperties.AccessKey="Alt+P"
                             Command="{Binding ShowQuizCommand}"
                             IsEnabled="{Binding !IsQuizActive}" />
-                    <Button Content="Practice exam"
+                    <Button Content="Practice _exam"
+                            AutomationProperties.AccessKey="Alt+E"
                             Command="{Binding ShowExamCommand}"
                             IsEnabled="{Binding !IsExamActive}" />
-                    <Button Content="Statistics"
+                    <Button Content="_Statistics"
+                            AutomationProperties.AccessKey="Alt+S"
                             Command="{Binding ShowStatsCommand}"
                             IsEnabled="{Binding !IsStatsActive}" />
                 </StackPanel>
@@ -83,9 +86,11 @@
                 BorderThickness="0,0,0,1" BorderBrush="#33808080"
                 IsVisible="{Binding IsQuizActive}">
             <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock VerticalAlignment="Center" Text="Focus:" FontWeight="SemiBold" />
+                <TextBlock x:Name="FocusLabel" VerticalAlignment="Center"
+                           Text="Focus:" FontWeight="SemiBold" />
                 <ComboBox MinWidth="240"
                           VerticalAlignment="Center"
+                          AutomationProperties.LabeledBy="{Binding #FocusLabel}"
                           ItemsSource="{Binding TopicOptions}"
                           SelectedItem="{Binding SelectedTopic}">
                     <ComboBox.ItemTemplate>

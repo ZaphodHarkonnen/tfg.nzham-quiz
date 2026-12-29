@@ -101,9 +101,13 @@
                 </ItemsControl>
 
                 <StackPanel Orientation="Horizontal" Spacing="12">
-                    <Button Content="◀ Previous" Command="{Binding PreviousCommand}"
+                    <Button Content="◀ Previous"
+                            AutomationProperties.Name="Previous question"
+                            Command="{Binding PreviousCommand}"
                             IsEnabled="{Binding CanGoPrevious}" />
-                    <Button Content="Next ▶" Command="{Binding NextCommand}"
+                    <Button Content="Next ▶"
+                            AutomationProperties.Name="Next question"
+                            Command="{Binding NextCommand}"
                             IsEnabled="{Binding CanGoNext}" />
                     <Button Content="Clear answer" Command="{Binding ClearChoiceCommand}" />
                     <Button x:Name="SubmitButton" Content="Submit exam"
