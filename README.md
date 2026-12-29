@@ -32,20 +32,43 @@ Built with C# / .NET 10 and Avalonia UI.
 
 ## Getting started
 
-Prebuilt installers are published on the
+Prebuilt downloads are published on the
 [Releases page](https://github.com/ZaphodHarkonnen/tfg.nzham-quiz/releases):
 
-- **Windows** — run the `nzart-quiz-<version>-win-x64-setup.exe` installer.
-- **Linux (Debian, Ubuntu, Pop!_OS)** — install the package:
+- **Windows** — run the `nzart-quiz-<version>-win-x64-setup.exe` installer, or
+  unzip `nzart-quiz_<version>_win-x64.zip` and run the program inside.
+- **Linux (any distribution)** — run the
+  `nzart-quiz_<version>_x86_64.AppImage`, or extract the
+  `nzart-quiz_<version>_linux-x64.tar.gz` archive and run the `nzart-quiz` file
+  inside.
+- **Linux (Debian, Ubuntu, Pop!_OS)** — install the system package:
   ```bash
   sudo apt install ./nzart-quiz_<version>_amd64.deb
   ```
-- **Linux (any distribution)** — extract the
-  `nzart-quiz_<version>_linux-x64.tar.gz` archive and run the `nzart-quiz` file
-  inside.
 
 Each download is self-contained; the .NET runtime does not need to be installed
 separately.
+
+### Installing without administrator rights
+
+The program never needs root (on Linux) or administrator rights (on Windows): it
+keeps its statistics in your own home folder and reads nothing outside its own
+files. These options avoid elevation completely:
+
+- **AppImage, portable tarball or Windows zip** — download and run. Nothing is
+  installed system-wide, so no password is needed.
+- **Per-user install from any download** — the helper script places the program,
+  a launcher and an application-menu entry under `~/.local`, again with no root:
+  ```bash
+  ./packaging/install-user.sh ~/Downloads/nzart-quiz_<version>_amd64.deb
+  ```
+  It also accepts the `.tar.gz` archive or a published build folder, and removes
+  the install again with `--uninstall`. See the
+  [developer guide](docs/developer-guide.md) for details.
+
+An AppImage normally needs FUSE to mount itself. If it will not start, run it
+with `--appimage-extract-and-run`, which unpacks to a temporary folder and works
+without FUSE.
 
 To learn how to use the program, see the [user guide](docs/user-guide.md).
 

@@ -27,6 +27,11 @@ Open the program the same way you open any other app on your computer. If it was
 installed for you, it will be in your list of applications. Look for the name
 **NZART Amateur Radio Quiz**.
 
+You can also download it yourself from its releases page. It comes ready to run
+and never asks for an administrator password: on Linux you can use the AppImage
+or the portable archive, or put it in your own home folder, and on Windows the
+portable zip needs no installer at all.
+
 When the program opens, it shows the quiz screen straight away, with a question
 ready to answer.
 

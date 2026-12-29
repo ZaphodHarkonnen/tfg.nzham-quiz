@@ -217,6 +217,7 @@ Release:
 | File | Platform |
 | --- | --- |
 | `nzart-quiz_1.2.3_amd64.deb` | Debian/Ubuntu/Pop!_OS package |
+| `nzart-quiz_1.2.3_x86_64.AppImage` | Portable Linux AppImage |
 | `nzart-quiz_1.2.3_linux-x64.tar.gz` | Portable Linux archive |
 | `nzart-quiz-1.2.3-win-x64-setup.exe` | Windows installer |
 | `nzart-quiz_1.2.3_win-x64.zip` | Portable Windows archive |
@@ -236,11 +237,34 @@ git push github v1.2.3
 Through GitHub, the workflow can also be started manually from the **Actions**
 tab (it builds a `0.0.0-dev` pre-release unless a version is entered).
 
-To build the Linux package locally:
+To build the Linux packages locally:
 
 ```bash
 ./packaging/build-deb.sh 1.2.3 linux-x64
+./packaging/build-appimage.sh 1.2.3 linux-x64
 ```
+
+`build-deb.sh` stages an FHS layout and calls `dpkg-deb`; `build-appimage.sh`
+assembles an AppDir and calls `appimagetool`, downloading it once into
+`artifacts/` (set `APPIMAGETOOL` to reuse an existing copy). Neither script needs
+root.
+
+### Installing without administrator rights
+
+[`packaging/install-user.sh`](../packaging/install-user.sh) is the supported
+no-root install path. It accepts a `.deb`, a portable `.tar.gz`, or a published
+build directory and lays the program, a `~/.local/bin` launcher and an
+application-menu entry under a prefix (default `~/.local`):
+
+```bash
+./packaging/install-user.sh ~/Downloads/nzart-quiz_1.2.3_amd64.deb
+./packaging/install-user.sh --uninstall
+```
+
+Because the application stores its statistics under `XDG_DATA_HOME` and reads
+only its own files, nothing in the install or the running program touches a
+privileged location. The AppImage and portable archive follow the same idea:
+they run in place with no installation step.
 
 The question figures are regenerated from their SVG masters, and the
 accessibility descriptions refreshed, with:
