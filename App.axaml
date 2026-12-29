@@ -9,6 +9,31 @@
         <local:ViewLocator />
     </Application.DataTemplates>
 
+    <!--
+        Feedback colours are chosen per theme so the text keeps enough contrast
+        to read on either background (at least 4.5:1 against white in the light
+        theme and against the dark theme surface). Both variants meet the WCAG
+        AA contrast ratio for normal text.
+    -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="QuizTopicBrush" Color="#6B7280" />
+                    <SolidColorBrush x:Key="QuizCorrectBrush" Color="#15803D" />
+                    <SolidColorBrush x:Key="QuizWrongBrush" Color="#DC2626" />
+                    <SolidColorBrush x:Key="QuizSkippedBrush" Color="#B45309" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="QuizTopicBrush" Color="#9CA3AF" />
+                    <SolidColorBrush x:Key="QuizCorrectBrush" Color="#4ADE80" />
+                    <SolidColorBrush x:Key="QuizWrongBrush" Color="#F87171" />
+                    <SolidColorBrush x:Key="QuizSkippedBrush" Color="#FBBF24" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <Fluent2Theme />
     </Application.Styles>

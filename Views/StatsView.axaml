@@ -21,7 +21,7 @@
                 <Button Content="Reset all statistics" Command="{Binding ResetCommand}" />
             </StackPanel>
             <TextBlock Text="{Binding DatabasePath, StringFormat='Database: {0}'}"
-                       FontSize="11" Opacity="0.5" Margin="0,4,0,0" />
+                       FontSize="11" Opacity="0.7" Margin="0,4,0,0" />
             <Separator Margin="0,8" />
         </StackPanel>
 

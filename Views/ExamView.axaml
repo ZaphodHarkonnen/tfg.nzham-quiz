@@ -33,13 +33,13 @@
             <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="TextBlock.review-correct">
-            <Setter Property="Foreground" Value="#16A34A" />
+            <Setter Property="Foreground" Value="{DynamicResource QuizCorrectBrush}" />
         </Style>
         <Style Selector="TextBlock.review-wrong">
-            <Setter Property="Foreground" Value="#EF4444" />
+            <Setter Property="Foreground" Value="{DynamicResource QuizWrongBrush}" />
         </Style>
         <Style Selector="TextBlock.muted">
-            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="Opacity" Value="0.7" />
             <Setter Property="FontSize" Value="12" />
         </Style>
     </UserControl.Styles>
@@ -70,7 +70,7 @@
                 </StackPanel>
 
                 <TextBlock Text="{Binding TopicName}" FontSize="12" FontWeight="SemiBold"
-                           Foreground="#9CA3AF" />
+                           Foreground="{DynamicResource QuizTopicBrush}" />
 
                 <TextBlock Text="{Binding QuestionText}" FontSize="20" TextWrapping="Wrap" />
 

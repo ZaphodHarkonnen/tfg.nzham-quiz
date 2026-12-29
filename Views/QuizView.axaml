@@ -38,15 +38,15 @@
             <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="TextBlock.feedback-correct">
-            <Setter Property="Foreground" Value="#16A34A" />
+            <Setter Property="Foreground" Value="{DynamicResource QuizCorrectBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="TextBlock.feedback-wrong">
-            <Setter Property="Foreground" Value="#EF4444" />
+            <Setter Property="Foreground" Value="{DynamicResource QuizWrongBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="TextBlock.feedback-skipped">
-            <Setter Property="Foreground" Value="#D97706" />
+            <Setter Property="Foreground" Value="{DynamicResource QuizSkippedBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
     </UserControl.Styles>
@@ -61,7 +61,7 @@
             <StackPanel Spacing="14" IsVisible="{Binding !IsEmpty}">
                 <TextBlock Text="{Binding TopicName}"
                            FontSize="12" FontWeight="SemiBold"
-                           Foreground="#9CA3AF" />
+                           Foreground="{DynamicResource QuizTopicBrush}" />
 
                 <TextBlock Text="{Binding QuestionText}"
                            FontSize="20" TextWrapping="Wrap" />
@@ -124,16 +124,16 @@
                             Command="{Binding NextQuestionCommand}"
                             IsEnabled="{Binding HasAnswered}"
                             FontWeight="SemiBold" />
-                    <TextBlock VerticalAlignment="Center" Opacity="0.6" FontSize="12"
+                    <TextBlock VerticalAlignment="Center" Opacity="0.7" FontSize="12"
                                IsVisible="{Binding !HasAnswered}"
                                Text="{Binding ProgressText}" />
-                    <TextBlock VerticalAlignment="Center" Opacity="0.6" FontSize="12"
+                    <TextBlock VerticalAlignment="Center" Opacity="0.7" FontSize="12"
                                IsVisible="{Binding HasAnswered}"
                                Text="Press Enter or Space for the next question" />
                 </StackPanel>
 
                 <TextBlock IsVisible="{Binding !HasAnswered}"
-                           Opacity="0.55" FontSize="12"
+                           Opacity="0.7" FontSize="12"
                            Text="Press a letter key to answer, press S to skip, or click a choice." />
             </StackPanel>
         </StackPanel>
