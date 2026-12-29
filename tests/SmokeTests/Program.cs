@@ -361,6 +361,51 @@ using (var store = new StatsStore(dbPath))
     var picksAllCorrectTopic = Enumerable.Range(0, 25)
         .All(_ => { quiz.NextQuestionCommand.Execute(null); return FindTopic(bank, quiz.QuestionText) == firstTopicSlug; });
     Check("topic filter is respected across picks", picksAllCorrectTopic);
+
+    // Key-binding answers: AnswerByNumberCommand parses the string parameter the
+    // key bindings pass from XAML, and is gated on the quiz being the active
+    // screen and the question being unanswered.
+    quiz.NextQuestionCommand.Execute(null);
+    Check("key answer is enabled while active and unanswered",
+        quiz.AnswerByNumberCommand.CanExecute("1") && quiz.AnswerByNumberCommand.CanExecute("4"));
+    Check("key answer rejects a non-numeric parameter", !quiz.AnswerByNumberCommand.CanExecute("x"));
+
+    quiz.AnswerByNumberCommand.Execute("2");
+    Check("key answer command answers the question", quiz.HasAnswered);
+    Check("key answer command selects the numbered choice",
+        quiz.Choices.Single(c => c.IsSelected).Index == 2);
+    Check("key answer is disabled once answered", !quiz.AnswerByNumberCommand.CanExecute("1"));
+
+    quiz.NextQuestionCommand.Execute(null);
+    Check("next is disabled until the question is answered", !quiz.NextQuestionCommand.CanExecute(null));
+    Check("skip is enabled while the question is unanswered", quiz.SkipQuestionCommand.CanExecute(null));
+    quiz.AnswerByNumberCommand.Execute("1");
+    Check("next is enabled once the question is answered", quiz.NextQuestionCommand.CanExecute(null));
+    Check("skip is disabled once the question is answered", !quiz.SkipQuestionCommand.CanExecute(null));
+
+    // The shortcuts live on the window, so the quiz must report them as unusable
+    // while another screen is on display.
+    quiz.IsActive = false;
+    Check("key answer is disabled while another screen is showing",
+        !quiz.AnswerByNumberCommand.CanExecute("1"));
+    Check("next is disabled while another screen is showing",
+        !quiz.NextQuestionCommand.CanExecute(null));
+    quiz.IsActive = true;
+}
+
+// --- main view model screen switching -------------------------------------
+using (var store = new StatsStore(dbPath))
+{
+    store.Reset();
+    var main = new MainViewModel(bank, store);
+    Check("the quiz starts as the active screen", main.Quiz.IsActive);
+
+    main.ShowStatsCommand.Execute(null);
+    Check("switching to statistics deactivates the quiz", !main.Quiz.IsActive);
+    main.ShowExamCommand.Execute(null);
+    Check("switching to the exam leaves the quiz inactive", !main.Quiz.IsActive);
+    main.ShowQuizCommand.Execute(null);
+    Check("switching back to the quiz reactivates it", main.Quiz.IsActive);
 }
 
 Console.WriteLine();

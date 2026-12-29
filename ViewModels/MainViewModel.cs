@@ -97,6 +97,9 @@ public partial class MainViewModel : ViewModelBase
         IsQuizActive = quiz;
         IsStatsActive = stats;
         IsExamActive = exam;
+        // The quiz's keyboard shortcuts are defined on the window, so it needs to
+        // know whether it is the screen on display before they are used.
+        Quiz.IsActive = quiz;
     }
 
     /// <summary>Pushes the current topic/unseen selections into the quiz filter.</summary>

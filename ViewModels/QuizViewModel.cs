@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using nzart_quiz.Models;
@@ -74,7 +75,22 @@ public partial class QuizViewModel : ViewModelBase
 
     // --- feedback state ---
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AnswerByNumberCommand))]
+    [NotifyCanExecuteChangedFor(nameof(NextQuestionCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SkipQuestionCommand))]
     public partial bool HasAnswered { get; set; }
+
+    /// <summary>
+    /// True while the quiz screen is the one on display. The keyboard shortcuts
+    /// are defined on the window (so that they work whatever has focus), so this
+    /// gates them to the quiz screen and stops them firing while another screen
+    /// is shown.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AnswerByNumberCommand))]
+    [NotifyCanExecuteChangedFor(nameof(NextQuestionCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SkipQuestionCommand))]
+    public partial bool IsActive { get; set; } = true;
 
     [ObservableProperty]
     public partial bool WasCorrect { get; set; }
@@ -106,9 +122,10 @@ public partial class QuizViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Selects a choice by its 1-based number, for number-key answering.
-    /// Returns false when the index is out of range or the question is already
-    /// answered, so the caller can decide how to handle the key.
+    /// Selects a choice by its 1-based number. Returns false when the index is
+    /// out of range or the question is already answered, so the caller can decide
+    /// how to handle the key. <see cref="AnswerByNumberCommand"/> is the usual
+    /// caller, driven by the key bindings.
     /// </summary>
     public bool SelectByIndex(int index)
     {
@@ -126,12 +143,32 @@ public partial class QuizViewModel : ViewModelBase
         return true;
     }
 
-    [RelayCommand]
+    /// <summary>
+    /// Answers with the choice at the given 1-based number, used by the number
+    /// and letter key bindings (defined on the window). The parameter arrives
+    /// from XAML as a string.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanAnswerByNumber))]
+    private void AnswerByNumber(string? number)
+    {
+        if (int.TryParse(number, NumberStyles.Integer, CultureInfo.InvariantCulture, out var choiceIndex))
+            SelectByIndex(choiceIndex);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoToNextQuestion))]
     private void NextQuestion() => LoadNextQuestion();
 
     /// <summary>Skips the current question; used by the Skip button.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanSkipQuestion))]
     private void SkipQuestion() => Skip();
+
+    private bool CanAnswerByNumber(string? number) =>
+        IsActive && !HasAnswered &&
+        int.TryParse(number, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
+
+    private bool CanGoToNextQuestion => IsActive && HasAnswered;
+
+    private bool CanSkipQuestion => IsActive && !HasAnswered;
 
     /// <summary>
     /// Skips the current question without answering it. The correct answer is
