@@ -239,19 +239,43 @@ public sealed class StatsStore : IDisposable
             """;
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
-        {
-            result[reader.GetString(0)] = new QuestionStat
-            {
-                Qid = reader.GetString(0),
-                Correct = reader.GetInt32(1),
-                Wrong = reader.GetInt32(2),
-                Skipped = reader.GetInt32(3),
-                LastSeen = reader.IsDBNull(4) ? null : DateTimeOffset.Parse(reader.GetString(4)),
-                LastWasCorrect = reader.IsDBNull(5) ? null : reader.GetInt32(5) == 1,
-            };
-        }
+            result[reader.GetString(0)] = ReadStat(reader);
         return result;
     }
+
+    /// <summary>
+    /// Returns stats for a single question. Returns false when the question has
+    /// never been attempted, so "no stats" is distinct from "all zero".
+    /// </summary>
+    public bool TryGetStat(string qid, out QuestionStat stat)
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = """
+            SELECT qid, correct, wrong, skipped, last_seen, last_result
+            FROM question_stats
+            WHERE qid = $qid;
+            """;
+        cmd.Parameters.AddWithValue("$qid", qid);
+        using var reader = cmd.ExecuteReader();
+        if (reader.Read())
+        {
+            stat = ReadStat(reader);
+            return true;
+        }
+
+        stat = null!;
+        return false;
+    }
+
+    private static QuestionStat ReadStat(SqliteDataReader reader) => new()
+    {
+        Qid = reader.GetString(0),
+        Correct = reader.GetInt32(1),
+        Wrong = reader.GetInt32(2),
+        Skipped = reader.GetInt32(3),
+        LastSeen = reader.IsDBNull(4) ? null : DateTimeOffset.Parse(reader.GetString(4)),
+        LastWasCorrect = reader.IsDBNull(5) ? null : reader.GetInt32(5) == 1,
+    };
 
     /// <summary>
     /// Aggregate totals across every recorded attempt, plus the number of

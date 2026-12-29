@@ -223,18 +223,12 @@ public partial class QuizViewModel : ViewModelBase
 
         _store.RecordSkip(_current.Qid);
 
-        foreach (var c in Choices)
-            c.IsCorrectChoice = c.Index == _current.Answer;
+        MarkAnswers(chosenIndex: 0, wasCorrect: false);
 
         FeedbackText =
             $"Skipped — correct answer: {_current.Answer}. {_current.CorrectChoice}";
 
-        var stat = _store.GetAllStats().TryGetValue(_current.Qid, out var s) ? s : null;
-        PerQuestionStatText = stat is null
-            ? ""
-            : $"This question: {stat.Correct} correct / {stat.Wrong} wrong / {stat.Skipped} skipped" +
-              (stat.SuccessRate is { } r ? $" ({r:P0})" : "");
-
+        UpdatePerQuestionStat();
         return true;
     }
 
@@ -261,22 +255,37 @@ public partial class QuizViewModel : ViewModelBase
         WasCorrect = chosen.Index == _current.Answer;
         _store.RecordAttempt(_current.Qid, chosen.Index, WasCorrect);
 
-        foreach (var c in Choices)
-        {
-            c.IsCorrectChoice = c.Index == _current.Answer;
-            c.IsWrongChoice = c.Index == chosen.Index && !WasCorrect;
-        }
+        MarkAnswers(chosen.Index, WasCorrect);
 
         FeedbackText = WasCorrect
             ? $"✓  Correct — {_current.Answer}. {_current.CorrectChoice}"
             : $"✕  Incorrect — correct answer: {_current.Answer}. {_current.CorrectChoice}";
 
-        var stat = _store.GetAllStats().TryGetValue(_current.Qid, out var s) ? s : null;
-        PerQuestionStatText = stat is null
-            ? ""
-            : $"This question: {stat.Correct} correct / {stat.Wrong} wrong" +
+        UpdatePerQuestionStat();
+    }
+
+    /// <summary>
+    /// Marks the correct choice, and the chosen choice when it was wrong, so the
+    /// view can highlight both. A skip passes a chosen index of 0, which matches
+    /// no choice, so only the correct answer is revealed.
+    /// </summary>
+    private void MarkAnswers(int chosenIndex, bool wasCorrect)
+    {
+        foreach (var c in Choices)
+        {
+            c.IsCorrectChoice = c.Index == _current!.Answer;
+            c.IsWrongChoice = c.Index == chosenIndex && !wasCorrect;
+        }
+    }
+
+    /// <summary>Shows this question's running totals, or clears the line when none.</summary>
+    private void UpdatePerQuestionStat()
+    {
+        PerQuestionStatText = _current is not null && _store.TryGetStat(_current.Qid, out var stat)
+            ? $"This question: {stat.Correct} correct / {stat.Wrong} wrong" +
               (stat.Skipped > 0 ? $" / {stat.Skipped} skipped" : "") +
-              (stat.SuccessRate is { } r ? $" ({r:P0})" : "");
+              (stat.SuccessRate is { } r ? $" ({r:P0})" : "")
+            : "";
     }
 
     private void LoadNextQuestion()
