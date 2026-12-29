@@ -4,9 +4,16 @@
 # and writes the accessibility descriptions in data/figure-descriptions.json from
 # each SVG's <desc> element.
 #
-# The SVGs are the source of truth for the question figures: edit those and
-# re-run this script. Never edit the generated PNGs or figure-descriptions.json
-# by hand.
+# Two themed variants are produced for each figure, on a transparent background,
+# so the diagram reads cleanly on either theme without a hard white box:
+#
+#   <name>.light.png   black ink, for light themes
+#   <name>.dark.png    white ink, for dark themes
+#
+# The SVG masters are monochrome, so the build swaps the ink colour (#000000) to
+# make the dark variant. The SVGs are the source of truth for the question
+# figures: edit those and re-run this script. Never edit the generated PNGs or
+# figure-descriptions.json by hand.
 #
 # ImageMagick's 'convert' is used, matching the screenshot tooling. The figures
 # are rendered several times larger than the original scans so they stay crisp on
@@ -18,6 +25,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+INK_LIGHT="#000000"
+INK_DARK="#ffffff"
+
 shopt -s nullglob
 figures=(figures/*.svg)
 if [ "${#figures[@]}" -eq 0 ]; then
@@ -25,11 +35,20 @@ if [ "${#figures[@]}" -eq 0 ]; then
   exit 1
 fi
 
+render() {
+  local svg="$1" ink="$2" out="$3" tmp
+  tmp="$(mktemp --suffix=.svg)"
+  sed "s/${INK_LIGHT}/${ink}/g" "${svg}" > "${tmp}"
+  convert -background none -density 576 "${tmp}" "${out}"
+  rm -f "${tmp}"
+}
+
 for svg in "${figures[@]}"; do
   name="$(basename "${svg%.svg}")"
-  out="images/${name}.png"
-  convert -density 576 "${svg}" -background white -flatten "${out}"
-  echo "rendered ${svg} -> ${out} ($(identify -format '%wx%h' "${out}"))"
+  render "${svg}" "${INK_LIGHT}" "images/${name}.light.png"
+  render "${svg}" "${INK_DARK}" "images/${name}.dark.png"
+  echo "rendered ${svg} -> images/${name}.light.png, images/${name}.dark.png" \
+       "($(identify -format '%wx%h' "images/${name}.light.png"))"
 done
 
 # Derive the screen-reader descriptions from each SVG's <desc> (or <title>).
