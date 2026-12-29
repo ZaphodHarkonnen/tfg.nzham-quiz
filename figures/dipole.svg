@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dipole antenna diagram.
+
+  Source of truth for the "dipole" figure used by the NZART quiz question bank
+  (referenced as dipole.jpg). The two equal wire lengths are marked 'X' at the
+  points where a trap or loading inductor would be fitted, and the feeder
+  connects at the centre insulator.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="400" height="100"
+     role="img" aria-labelledby="dipole-title dipole-desc">
+  <title id="dipole-title">Dipole antenna</title>
+  <desc id="dipole-desc">Diagram of a centre-fed dipole antenna: a horizontal wire between three insulators, one at each end and one in the centre, fed at the centre by a feeder. Two marks labelled X sit in each wire half, pointing to where a parallel-tuned trap or a loading inductor could be fitted.</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5">
+    <!-- Wire -->
+    <path d="M0 30 H400"/>
+    <!-- Insulators -->
+    <ellipse cx="70" cy="30" rx="11" ry="6"/>
+    <ellipse cx="200" cy="30" rx="11" ry="6"/>
+    <ellipse cx="340" cy="30" rx="11" ry="6"/>
+    <!-- Feeder -->
+    <path d="M200 34 C197 52 190 64 176 76"/>
+    <!-- Support arrows -->
+    <path d="M120 58 V40"/>
+    <path d="M285 58 V40"/>
+  </g>
+
+  <g fill="#000000">
+    <polygon points="120,34 115,44 125,44"/>
+    <polygon points="285,34 280,44 290,44"/>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif">
+    <text x="113" y="76" font-size="20">X</text>
+    <text x="278" y="76" font-size="20">X</text>
+    <text x="108" y="93" font-size="15">Feeder</text>
+  </g>
+</svg>

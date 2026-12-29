@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tetrode valve symbol.
+
+  Source of truth for the "tetrode" figure used by the NZART quiz question bank
+  (referenced as tetrode.jpg). Terminals are numbered to match the official exam
+  figure and its answer key: 4 is the anode (top), 5 the screen grid (upper
+  dashed grid, lead to the right), 3 the control grid (lower dashed grid, lead
+  to the left), and 2 and 1 the heater/cathode connections at the bottom.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 90" width="154" height="90"
+     role="img" aria-labelledby="tetrode-title tetrode-desc">
+  <title id="tetrode-title">Tetrode valve symbol</title>
+  <desc id="tetrode-desc">Circuit symbol of a tetrode thermionic valve: a circle containing, from the top, a thick horizontal anode bar with a lead up to a terminal numbered 4, then a dashed screen grid with a lead out to the right numbered 5, then a dashed control grid with a lead out to the left numbered 3, then a cathode and a heater filament with two leads leading down to terminals numbered 2 and 1.</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="60" cy="45" r="30"/>
+    <!-- Anode lead -->
+    <path d="M60 24 V3"/>
+    <!-- Screen grid and its lead (5) -->
+    <path d="M40 37 H80" stroke-dasharray="6 4"/>
+    <path d="M80 37 H108"/>
+    <!-- Control grid and its lead (3) -->
+    <path d="M40 47 H80" stroke-dasharray="6 4"/>
+    <path d="M40 47 H10"/>
+    <!-- Cathode -->
+    <path d="M44 57 H76"/>
+    <path d="M44 57 V62"/>
+    <path d="M76 57 V62"/>
+    <!-- Heater filament -->
+    <path d="M52 62 V76"/>
+    <path d="M58 62 V76"/>
+    <path d="M52 69 H58"/>
+    <!-- Heater leads -->
+    <path d="M36 62 V82"/>
+    <path d="M56 76 V86"/>
+  </g>
+
+  <!-- Anode bar (drawn thicker and separate) -->
+  <line x1="44" y1="24" x2="76" y2="24" stroke="#000000" stroke-width="5"/>
+
+  <g fill="#000000" font-family="sans-serif" font-size="17">
+    <text x="66" y="15">4</text>
+    <text x="92" y="31">5</text>
+    <text x="22" y="40">3</text>
+    <text x="24" y="68">2</text>
+    <text x="60" y="74">1</text>
+  </g>
+</svg>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Yagi antenna diagram.
+
+  Source of truth for the "yagi" figure used by the NZART quiz question bank
+  (referenced as yagi.jpg). Items are labelled to match the official exam figure
+  and its answer key: V is the reflector, U is the boom and X is the director
+  (W is the other parasitic element). The feeder connects to the boom.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 291 123" width="291" height="123"
+     role="img" aria-labelledby="yagi-title yagi-desc">
+  <title id="yagi-title">Yagi antenna</title>
+  <desc id="yagi-desc">Diagram of a Yagi antenna: three parallel vertical elements joined by a horizontal boom. The left element is labelled V (the reflector), the boom is labelled U, and the right element is labelled X (the director); the middle element is labelled W. A feeder connects to the boom.</desc>
+
+  <g stroke="#000000" stroke-width="6" fill="none">
+    <!-- Reflector (V) -->
+    <path d="M78 8 V118"/>
+    <!-- Middle element (W) -->
+    <path d="M142 12 V114"/>
+    <!-- Director (X) -->
+    <path d="M205 14 V112"/>
+    <!-- Boom (U) -->
+    <path d="M78 62 H205"/>
+  </g>
+
+  <!-- Feeder -->
+  <path d="M142 62 C130 82 120 96 108 108" fill="none" stroke="#000000" stroke-width="1.5"/>
+
+  <g fill="#000000" font-family="sans-serif">
+    <text x="88" y="26" font-size="20">V</text>
+    <text x="152" y="26" font-size="20">W</text>
+    <text x="215" y="26" font-size="20">X</text>
+    <text x="160" y="56" font-size="20">U</text>
+    <text x="16" y="52" font-size="20" font-weight="bold">Yagi</text>
+    <text x="2" y="74" font-size="20" font-weight="bold">Antenna</text>
+    <text x="92" y="118" font-size="15">Feeder</text>
+  </g>
+</svg>

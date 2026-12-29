@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SSB/CW receiver block diagram.
+
+  Source of truth for the "ssbrx" figure used by the NZART quiz question bank
+  (referenced as ssbrx.jpg). The antenna feeds an RF amplifier, mixer, filter, IF
+  amplifier, product detector and AF amplifier into the speaker; a local
+  oscillator drives the mixer and a BFO drives the product detector.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 190" width="780" height="190"
+     role="img" aria-labelledby="ssbrx-title ssbrx-desc">
+  <title id="ssbrx-title">SSB/CW receiver block diagram</title>
+  <desc id="ssbrx-desc">Block diagram of an SSB/CW receiver: the antenna feeds an RF amplifier, a mixer, a filter, an IF amplifier, a product detector and an AF amplifier connected to the speaker or phones. A local oscillator connects up to the mixer and a BFO connects up to the product detector.</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5">
+    <rect x="45" y="25" width="85" height="60"/>
+    <rect x="145" y="25" width="75" height="60"/>
+    <rect x="235" y="25" width="70" height="60"/>
+    <rect x="320" y="25" width="85" height="60"/>
+    <rect x="420" y="25" width="125" height="60"/>
+    <rect x="560" y="25" width="90" height="60"/>
+    <path d="M22 55 V30 M22 30 L13 20 M22 30 L31 20"/>
+    <path d="M22 55 H45"/>
+    <path d="M130 55 H145"/>
+    <path d="M220 55 H235"/>
+    <path d="M305 55 H320"/>
+    <path d="M405 55 H420"/>
+    <path d="M545 55 H560"/>
+    <path d="M650 55 H662"/>
+    <rect x="662" y="48" width="10" height="14"/>
+    <polygon points="672,48 686,36 686,74 672,62"/>
+    <rect x="140" y="120" width="85" height="45"/>
+    <path d="M182 120 V85"/>
+    <rect x="420" y="120" width="85" height="45"/>
+    <path d="M462 120 V85"/>
+  </g>
+
+  <g fill="#000000">
+    <polygon points="45,55 36,50 36,60"/>
+    <polygon points="145,55 136,50 136,60"/>
+    <polygon points="235,55 226,50 226,60"/>
+    <polygon points="320,55 311,50 311,60"/>
+    <polygon points="420,55 411,50 411,60"/>
+    <polygon points="560,55 551,50 551,60"/>
+    <polygon points="662,55 653,50 653,60"/>
+    <polygon points="182,85 177,94 187,94"/>
+    <polygon points="462,85 457,94 467,94"/>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif" font-size="15" text-anchor="middle">
+    <text x="87" y="48">RF</text>
+    <text x="87" y="67">Amplifier</text>
+    <text x="182" y="60">Mixer</text>
+    <text x="270" y="60">Filter</text>
+    <text x="362" y="48">IF</text>
+    <text x="362" y="67">Amplifier</text>
+    <text x="482" y="48">Product</text>
+    <text x="482" y="67">Detector</text>
+    <text x="605" y="48">AF</text>
+    <text x="605" y="67">Amplifier</text>
+    <text x="182" y="148">Oscillator</text>
+    <text x="462" y="148">BFO</text>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif" font-size="15">
+    <text x="26" y="105">Antenna</text>
+    <text x="774" y="100" text-anchor="end">Speaker,</text>
+    <text x="774" y="120" text-anchor="end">Phones</text>
+  </g>
+
+  <text x="420" y="183" fill="#000000" font-family="sans-serif" font-size="24"
+        font-weight="bold" text-anchor="middle">SSB / CW Receiver</text>
+</svg>

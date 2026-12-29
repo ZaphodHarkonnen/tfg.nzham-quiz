@@ -50,16 +50,20 @@ Check("the light and dark renderings are different images",
     npnLight is not null && npnDark is not null && !npnLight.SequenceEqual(npnDark));
 var npnJpg = EmbeddedResources.ReadImage("npn.jpg");
 Check("the original JPEG scan is still bundled", IsJpeg(npnJpg));
-Check("a figure without a master falls back to the scan for both themes",
-    IsJpeg(PathResolver.ReadImage("hfsta.jpg", FigureTheme.Light)) &&
-    IsJpeg(PathResolver.ReadImage("hfsta.jpg", FigureTheme.Dark)));
+Check("every figure resolves to a themed rendering for both themes",
+    bank.Questions.Where(q => q.Img is not null).Select(q => q.Img!).Distinct()
+        .All(img => IsPng(PathResolver.ReadImage(img, FigureTheme.Light)) &&
+                    IsPng(PathResolver.ReadImage(img, FigureTheme.Dark))));
 Check("unknown image returns null", PathResolver.ReadImage("does-not-exist.png") is null);
 Check("embedded image lookup is case-insensitive", PathResolver.ReadImage("NPN.JPG") is { Length: > 0 });
 Check("a figure description is available for the recreated figure",
     FigureDescriptions.For("npn.jpg").Contains("NPN", StringComparison.Ordinal));
 Check("figure descriptions match on base name too", FigureDescriptions.For("npn").Length > 0);
-Check("a figure without a description returns empty",
-    FigureDescriptions.For("hfsta.jpg") == "" && FigureDescriptions.For(null) == "");
+Check("every figure has a description",
+    bank.Questions.Where(q => q.Img is not null).Select(q => q.Img!).Distinct()
+        .All(img => FigureDescriptions.For(img).Length > 0));
+Check("an unknown figure returns an empty description",
+    FigureDescriptions.For("does-not-exist.jpg") == "" && FigureDescriptions.For(null) == "");
 
 // --- store ----------------------------------------------------------------
 var dbPath = Path.Combine(Path.GetTempPath(), $"nzart-quiz-test-{Guid.NewGuid():N}.db");
@@ -416,8 +420,8 @@ using (var store = new StatsStore(dbPath))
 // --- figure accessibility -------------------------------------------------
 using (var store = new StatsStore(dbPath))
 {
-    // A described figure (only npn so far) must surface its description through
-    // the view model. Seed the engine until the first question is a described
+    // A figure question must surface its description and both themed renderings
+    // through the view model. Seed the engine until the first question is a
     // figure, so the check stays deterministic.
     string? description = null;
     for (var seed = 1; seed <= 600 && description is null; seed++)
@@ -428,8 +432,8 @@ using (var store = new StatsStore(dbPath))
             description = probe.FigureDescription;
     }
 
-    Check("a described figure question exposes its screen-reader description",
-        description is not null && description.Contains("NPN", StringComparison.Ordinal));
+    Check("a figure question exposes its screen-reader description",
+        description is not null && description.Length > 0);
 }
 
 // --- main view model screen switching -------------------------------------

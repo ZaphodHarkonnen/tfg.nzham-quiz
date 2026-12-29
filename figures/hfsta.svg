@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  HF station block diagram (transmit direction).
+
+  Source of truth for the "hfsta" figure used by the NZART quiz question bank
+  (referenced as hfsta.jpg). A transceiver feeds an optional linear amplifier, a
+  low pass filter, an SWR bridge, an antenna switch, an antenna tuner and the
+  antenna; the antenna switch also connects to a dummy load.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 195" width="900" height="195"
+     role="img" aria-labelledby="hfsta-title hfsta-desc">
+  <title id="hfsta-title">HF station block diagram</title>
+  <desc id="hfsta-desc">Block diagram of an HF station in the transmit direction: a transceiver feeds an optional linear amplifier, then a low pass filter, an SWR bridge, an antenna switch, an antenna tuner and the antenna. An additional signal path above the linear amplifier shows that it can be switched out. The antenna switch also connects to a dummy load.</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5">
+    <rect x="20" y="65" width="100" height="50"/>
+    <rect x="150" y="65" width="140" height="50"/>
+    <rect x="320" y="65" width="110" height="50"/>
+    <rect x="460" y="65" width="100" height="50"/>
+    <rect x="590" y="65" width="110" height="50"/>
+    <rect x="730" y="65" width="110" height="50"/>
+    <rect x="595" y="145" width="100" height="45"/>
+    <path d="M120 90 H150"/>
+    <path d="M290 90 H320"/>
+    <path d="M430 90 H460"/>
+    <path d="M560 90 H590"/>
+    <path d="M700 90 H730"/>
+    <path d="M840 90 H865"/>
+    <path d="M865 90 V60 M865 60 L856 50 M865 60 L874 50"/>
+    <!-- Optional bypass path above the linear amplifier -->
+    <path d="M135 65 V35 H305 V65"/>
+    <path d="M645 115 V145"/>
+  </g>
+
+  <g fill="#000000">
+    <polygon points="150,90 141,85 141,95"/>
+    <polygon points="320,90 311,85 311,95"/>
+    <polygon points="460,90 451,85 451,95"/>
+    <polygon points="590,90 581,85 581,95"/>
+    <polygon points="730,90 721,85 721,95"/>
+    <polygon points="865,90 856,85 856,95"/>
+    <polygon points="135,45 130,54 140,54"/>
+    <polygon points="305,60 300,51 310,51"/>
+    <polygon points="645,145 640,136 650,136"/>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif" font-size="15" text-anchor="middle">
+    <text x="70" y="95">Transceiver</text>
+    <text x="220" y="85">Linear</text>
+    <text x="220" y="104">Amplifier</text>
+    <text x="375" y="85">Low Pass</text>
+    <text x="375" y="104">Filter</text>
+    <text x="510" y="85">SWR</text>
+    <text x="510" y="104">Bridge</text>
+    <text x="645" y="85">Antenna</text>
+    <text x="645" y="104">Switch</text>
+    <text x="785" y="85">Antenna</text>
+    <text x="785" y="104">Tuner</text>
+    <text x="645" y="163">Dummy</text>
+    <text x="645" y="182">Load</text>
+  </g>
+
+  <text x="854" y="42" fill="#000000" font-family="sans-serif" font-size="15"
+        text-anchor="end">Antenna</text>
+  <text x="350" y="166" fill="#000000" font-family="sans-serif" font-size="24"
+        font-weight="bold" text-anchor="middle">HF Station</text>
+  <text x="350" y="188" fill="#000000" font-family="sans-serif" font-size="16"
+        text-anchor="middle">(Transmit direction shown)</text>
+</svg>

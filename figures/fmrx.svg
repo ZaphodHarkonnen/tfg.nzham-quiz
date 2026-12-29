@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  FM receiver block diagram.
+
+  Source of truth for the "fmrx" figure used by the NZART quiz question bank
+  (referenced as fmrx.jpg). The antenna feeds an RF amplifier, mixer, filter, IF
+  amplifier, limiter, frequency demodulator and AF amplifier into the speaker;
+  the local oscillator drives the mixer.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 175" width="780" height="175"
+     role="img" aria-labelledby="fmrx-title fmrx-desc">
+  <title id="fmrx-title">FM receiver block diagram</title>
+  <desc id="fmrx-desc">Block diagram of an FM receiver: the antenna feeds an RF amplifier, a mixer, a filter, an IF amplifier, a limiter, a frequency demodulator and an AF amplifier connected to the speaker or phones. A local oscillator connects up to the mixer.</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5">
+    <rect x="45" y="25" width="85" height="60"/>
+    <rect x="145" y="25" width="75" height="60"/>
+    <rect x="235" y="25" width="70" height="60"/>
+    <rect x="320" y="25" width="85" height="60"/>
+    <rect x="420" y="25" width="75" height="60"/>
+    <rect x="510" y="25" width="120" height="60"/>
+    <rect x="645" y="25" width="85" height="60"/>
+    <path d="M22 55 V30 M22 30 L13 20 M22 30 L31 20"/>
+    <path d="M22 55 H45"/>
+    <path d="M130 55 H145"/>
+    <path d="M220 55 H235"/>
+    <path d="M305 55 H320"/>
+    <path d="M405 55 H420"/>
+    <path d="M495 55 H510"/>
+    <path d="M630 55 H645"/>
+    <path d="M730 55 H740"/>
+    <rect x="740" y="48" width="10" height="14"/>
+    <polygon points="750,48 764,36 764,74 750,62"/>
+    <rect x="140" y="110" width="85" height="45"/>
+    <path d="M182 110 V85"/>
+  </g>
+
+  <g fill="#000000">
+    <polygon points="45,55 36,50 36,60"/>
+    <polygon points="145,55 136,50 136,60"/>
+    <polygon points="235,55 226,50 226,60"/>
+    <polygon points="320,55 311,50 311,60"/>
+    <polygon points="420,55 411,50 411,60"/>
+    <polygon points="510,55 501,50 501,60"/>
+    <polygon points="645,55 636,50 636,60"/>
+    <polygon points="740,55 731,50 731,60"/>
+    <polygon points="182,85 177,94 187,94"/>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif" font-size="15" text-anchor="middle">
+    <text x="87" y="48">RF</text>
+    <text x="87" y="67">Amplifier</text>
+    <text x="182" y="60">Mixer</text>
+    <text x="270" y="60">Filter</text>
+    <text x="362" y="48">IF</text>
+    <text x="362" y="67">Amplifier</text>
+    <text x="457" y="60">Limiter</text>
+    <text x="570" y="48">Frequency</text>
+    <text x="570" y="67">Demodulator</text>
+    <text x="687" y="48">A.F.</text>
+    <text x="687" y="67">Amplifier</text>
+    <text x="182" y="138">Oscillator</text>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif" font-size="15">
+    <text x="26" y="105">Antenna</text>
+    <text x="774" y="100" text-anchor="end">Speaker,</text>
+    <text x="774" y="120" text-anchor="end">Phones</text>
+  </g>
+
+  <text x="470" y="150" fill="#000000" font-family="sans-serif" font-size="24"
+        font-weight="bold" text-anchor="middle">FM Receiver</text>
+</svg>

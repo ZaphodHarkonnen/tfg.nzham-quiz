@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  N-channel junction FET symbol.
+
+  Source of truth for the "jfet" figure used by the NZART quiz question bank
+  (referenced as jfet.jpg). Terminals are numbered to match the official exam
+  figure and its answer key: 2 = gate, 3 = drain, 1 = source. The gate arrow
+  points towards the gate bar, the N-channel characteristic.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 167 90" width="167" height="90"
+     role="img" aria-labelledby="jfet-title jfet-desc">
+  <title id="jfet-title">N-channel junction FET symbol</title>
+  <desc id="jfet-desc">Circuit symbol of an N-channel junction field-effect transistor: a circle enclosing a thick vertical gate bar. A horizontal lead runs from the left into the bar, carries an arrowhead pointing towards the bar, and is numbered 2 (the gate). A lead leaves the upper part of the bar, runs to the right and up to a terminal at the top, numbered 3 (the drain). A lead leaves the lower part of the bar, runs to the right and down to a terminal at the bottom, numbered 1 (the source).</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="62" cy="45" r="31"/>
+    <path d="M8 45 H53"/>
+    <path d="M62 30 H78 V3"/>
+    <path d="M62 60 H78 V87"/>
+  </g>
+
+  <line x1="62" y1="22" x2="62" y2="68" stroke="#000000" stroke-width="4.5"/>
+
+  <!-- Gate arrowhead, pointing towards the bar -->
+  <polygon points="62,45 53,40 53,50" fill="#000000"/>
+
+  <g fill="#000000" font-family="sans-serif" font-size="17">
+    <text x="16" y="61">2</text>
+    <text x="88" y="19">3</text>
+    <text x="88" y="80">1</text>
+  </g>
+</svg>

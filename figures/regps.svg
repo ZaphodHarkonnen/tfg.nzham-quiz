@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Regulated power supply block diagram.
+
+  Source of truth for the "regps" figure used by the NZART quiz question bank
+  (referenced as regps.jpg). AC mains feeds a transformer, rectifier, filter and
+  regulator to the output.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 130" width="540" height="130"
+     role="img" aria-labelledby="regps-title regps-desc">
+  <title id="regps-title">Regulated power supply block diagram</title>
+  <desc id="regps-desc">Block diagram of a regulated power supply: the AC mains input feeds a transformer, then a rectifier, a filter and a regulator, producing the output.</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5">
+    <rect x="75" y="45" width="100" height="55"/>
+    <rect x="195" y="45" width="90" height="55"/>
+    <rect x="305" y="45" width="90" height="55"/>
+    <rect x="415" y="45" width="90" height="55"/>
+    <path d="M40 28 V72 H75"/>
+    <path d="M175 72 H195"/>
+    <path d="M285 72 H305"/>
+    <path d="M395 72 H415"/>
+    <path d="M505 72 H520 M520 72 V92"/>
+  </g>
+
+  <g fill="#000000">
+    <polygon points="75,72 66,67 66,77"/>
+    <polygon points="195,72 186,67 186,77"/>
+    <polygon points="305,72 296,67 296,77"/>
+    <polygon points="415,72 406,67 406,77"/>
+    <polygon points="520,92 515,83 525,83"/>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif" font-size="15" text-anchor="middle">
+    <text x="125" y="76">Transformer</text>
+    <text x="240" y="76">Rectifier</text>
+    <text x="350" y="76">Filter</text>
+    <text x="460" y="76">Regulator</text>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif" font-size="15">
+    <text x="30" y="20">AC Mains Input</text>
+    <text x="536" y="20" text-anchor="end">Output</text>
+  </g>
+
+  <text x="270" y="122" fill="#000000" font-family="sans-serif" font-size="22"
+        font-weight="bold" text-anchor="middle">Regulated Power Supply</text>
+</svg>

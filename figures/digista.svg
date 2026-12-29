@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Digital station block diagram.
+
+  Source of truth for the "digista" figure used by the NZART quiz question bank
+  (referenced as digista.jpg). A computer connects to a modem, which connects to
+  a transceiver, which connects to the antenna.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 96" width="352" height="96"
+     role="img" aria-labelledby="digista-title digista-desc">
+  <title id="digista-title">Digital station block diagram</title>
+  <desc id="digista-desc">Block diagram of a digital station: a computer connected both ways to a modem, the modem connected both ways to a transceiver, and the transceiver connected both ways to an antenna.</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5">
+    <rect x="8" y="20" width="80" height="38"/>
+    <rect x="112" y="20" width="80" height="38"/>
+    <rect x="216" y="20" width="100" height="38"/>
+    <path d="M88 39 H112"/>
+    <path d="M192 39 H216"/>
+    <path d="M316 39 H336"/>
+    <path d="M336 39 V16 M336 16 L326 6 M336 16 L346 6"/>
+  </g>
+
+  <g fill="#000000">
+    <polygon points="112,39 103,34 103,44"/>
+    <polygon points="88,39 97,34 97,44"/>
+    <polygon points="216,39 207,34 207,44"/>
+    <polygon points="192,39 201,34 201,44"/>
+    <polygon points="336,39 327,34 327,44"/>
+    <polygon points="316,39 325,34 325,44"/>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif" font-size="13" text-anchor="middle">
+    <text x="48" y="43">Computer</text>
+    <text x="152" y="43">Modem</text>
+    <text x="266" y="43">Transceiver</text>
+  </g>
+
+  <text x="176" y="85" fill="#000000" font-family="sans-serif" font-size="22"
+        font-weight="bold" text-anchor="middle">Digital Station</text>
+</svg>

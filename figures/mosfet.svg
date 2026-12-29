@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dual-gate N-channel MOSFET symbol.
+
+  Source of truth for the "mosfet" figure used by the NZART quiz question bank
+  (referenced as mosfet.jpg). Terminals are numbered to match the official exam
+  figure and its answer key: 3 and 2 are the two gates (2 is the lower gate),
+  4 is the drain and 1 is the source. The channel arrow points towards the gate.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 177 90" width="177" height="90"
+     role="img" aria-labelledby="mosfet-title mosfet-desc">
+  <title id="mosfet-title">Dual-gate MOSFET symbol</title>
+  <desc id="mosfet-desc">Circuit symbol of a dual-gate N-channel MOSFET: a circle enclosing a thick vertical channel bar. Two horizontal leads enter from the left, each ending at its own vertical gate plate facing the channel; the upper lead is numbered 3 and the lower lead is numbered 2 (the two gates). On the right, an arrow points from the drain connection towards the channel bar, a lead runs up to a terminal at the top numbered 4 (the drain), and a lead runs down to a terminal at the bottom numbered 1 (the source), with the body tied to the source.</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="88" cy="45" r="30"/>
+    <!-- Gate 3 (upper) -->
+    <path d="M12 37 H74"/>
+    <path d="M74 32 V42"/>
+    <!-- Gate 2 (lower) -->
+    <path d="M12 53 H74"/>
+    <path d="M74 48 V58"/>
+    <!-- Drain lead -->
+    <path d="M84 31 H103 V4"/>
+    <!-- Source lead -->
+    <path d="M84 59 H103 V86"/>
+    <!-- Channel arrow line and body connection to the source -->
+    <path d="M102 45 H88"/>
+    <path d="M102 45 V59"/>
+  </g>
+
+  <!-- Channel bar (drawn thicker and separate) -->
+  <line x1="84" y1="24" x2="84" y2="66" stroke="#000000" stroke-width="5"/>
+
+  <!-- Channel arrowhead, pointing towards the gate -->
+  <polygon points="88,45 97,39 97,51" fill="#000000"/>
+
+  <g fill="#000000" font-family="sans-serif" font-size="17">
+    <text x="14" y="29">3</text>
+    <text x="14" y="66">2</text>
+    <text x="112" y="15">4</text>
+    <text x="112" y="82">1</text>
+  </g>
+</svg>

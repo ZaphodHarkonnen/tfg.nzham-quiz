@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SSB transmitter block diagram.
+
+  Source of truth for the "ssbtx" figure used by the NZART quiz question bank
+  (referenced as ssbtx.jpg). An oscillator drives a balanced modulator, filter,
+  mixer and linear amplifier into the antenna; a speech amplifier fed by the
+  microphone drives the balanced modulator, and a VFO drives the mixer.
+
+  Render with packaging/build-figures.sh. Do not edit the PNGs by hand.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 483 150" width="483" height="150"
+     role="img" aria-labelledby="ssbtx-title ssbtx-desc">
+  <title id="ssbtx-title">SSB transmitter block diagram</title>
+  <desc id="ssbtx-desc">Block diagram of an SSB transmitter: an oscillator feeds a balanced modulator, then a filter, a mixer and a linear amplifier connected to the antenna. A speech amplifier driven by the microphone connects up to the balanced modulator, and a VFO connects up to the mixer.</desc>
+
+  <g fill="none" stroke="#000000" stroke-width="1.5">
+    <rect x="10" y="18" width="75" height="50"/>
+    <rect x="98" y="18" width="90" height="50"/>
+    <rect x="200" y="18" width="65" height="50"/>
+    <rect x="277" y="18" width="65" height="50"/>
+    <rect x="354" y="18" width="94" height="50"/>
+    <path d="M85 43 H98"/>
+    <path d="M188 43 H200"/>
+    <path d="M265 43 H277"/>
+    <path d="M342 43 H354"/>
+    <path d="M448 43 H465"/>
+    <path d="M465 43 V20 M465 20 L456 10 M465 20 L474 10"/>
+    <rect x="98" y="92" width="90" height="40"/>
+    <path d="M143 92 V68"/>
+    <path d="M80 112 H98"/>
+    <rect x="66" y="106" width="14" height="12" rx="6"/>
+    <rect x="277" y="92" width="65" height="40"/>
+    <path d="M309 92 V68"/>
+  </g>
+
+  <g fill="#000000">
+    <polygon points="98,43 89,38 89,48"/>
+    <polygon points="200,43 191,38 191,48"/>
+    <polygon points="277,43 268,38 268,48"/>
+    <polygon points="354,43 345,38 345,48"/>
+    <polygon points="465,43 456,38 456,48"/>
+    <polygon points="143,68 138,77 148,77"/>
+    <polygon points="98,112 89,107 89,117"/>
+    <polygon points="309,68 304,77 314,77"/>
+  </g>
+
+  <g fill="#000000" font-family="sans-serif" font-size="15" text-anchor="middle">
+    <text x="47" y="48">Oscillator</text>
+    <text x="143" y="38">Balanced</text>
+    <text x="143" y="57">Modulator</text>
+    <text x="232" y="48">Filter</text>
+    <text x="309" y="48">Mixer</text>
+    <text x="401" y="38">Linear</text>
+    <text x="401" y="57">Amplifier</text>
+    <text x="143" y="117">Speech</text>
+    <text x="143" y="136">Amplifier</text>
+    <text x="309" y="118">VFO</text>
+  </g>
+
+  <text x="476" y="14" fill="#000000" font-family="sans-serif" font-size="15"
+        text-anchor="end">Antenna</text>
+  <text x="24" y="138" fill="#000000" font-family="sans-serif" font-size="15">Microphone</text>
+  <text x="241" y="146" fill="#000000" font-family="sans-serif" font-size="22"
+        font-weight="bold" text-anchor="middle">SSB Transmitter</text>
+</svg>
