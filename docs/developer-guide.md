@@ -109,20 +109,29 @@ Some questions show a figure. The originals are low-resolution greyscale JPEG
 scans in `images/*.jpg`; they are the authoritative content, so do not edit them.
 
 Each figure is being recreated as an SVG master under `figures/`.
-`packaging/build-figures.sh` renders those masters to high-resolution PNGs in
-`images/` and writes the accessibility descriptions to
-`data/figure-descriptions.json` from each SVG's `<desc>` element, so the SVG
-stays the single source of truth for the figure. Both the PNG and the
-descriptions file are generated — edit the SVG and re-run the script, never edit
-the generated files by hand.
+`packaging/build-figures.sh` renders each master twice, on a transparent
+background, so the diagram reads cleanly on either theme:
 
-At runtime `Services/PathResolver` prefers a rendered `.png` over the original
-`.jpg` for a figure, falling back to the scan where no master exists yet. The
-descriptions are read by `Services/FigureDescriptions` and bound to the figure's
-`AutomationProperties.Name`, so a screen reader announces what the diagram
-shows. Reproduce every label in a redrawn figure exactly — terminal numbers,
-element letters and block names are all referenced by the questions and their
-answers.
+| File | Ink | Shown on |
+| --- | --- | --- |
+| `images/<name>.light.png` | black | light themes |
+| `images/<name>.dark.png` | white | dark themes |
+
+The script also writes the accessibility descriptions to
+`data/figure-descriptions.json` from each SVG's `<desc>` element, so the SVG
+stays the single source of truth for the figure. The PNGs and the descriptions
+file are generated — edit the SVG and re-run the script, never edit the generated
+files by hand. The masters are monochrome, so the script swaps the ink colour
+(`#000000`) to make the dark variant.
+
+At runtime `Services/PathResolver` loads the rendering for the requested
+`FigureTheme`, falling back to the original `.jpg` scan where no master exists
+yet. The views pick the variant from the window's actual theme and re-render when
+it changes. The descriptions are read by `Services/FigureDescriptions` and bound
+to the figure's `AutomationProperties.Name`, so a screen reader announces what
+the diagram shows. Reproduce every label in a redrawn figure exactly — terminal
+numbers, element letters and block names are all referenced by the questions and
+their answers.
 
 ## The practice exam
 
