@@ -71,5 +71,16 @@ static class StoreTests
             store.Reset();
             runner.Check("reset clears exam attempts", store.GetExamAttempts().Count == 0);
         });
+
+        runner.Group("Single-stat lookup", () =>
+        {
+            using var store = new StatsStore(context.NewDatabasePath());
+            runner.Check("an unknown question has no stat", !store.TryGetStat("does-not-exist", out _));
+
+            var q = bank.Questions[0];
+            store.RecordAttempt(q.Qid, q.Answer, isCorrect: true);
+            runner.Check("a known question returns its stat",
+                store.TryGetStat(q.Qid, out var stat) && stat.Correct == 1);
+        });
     }
 }

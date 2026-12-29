@@ -12,6 +12,7 @@ var runner = new TestRunner();
 
 LoaderTests.Run(runner, context);
 FigureTests.Run(runner, context);
+FigurePresenterTests.Run(runner, context);
 StoreTests.Run(runner, context);
 MigrationTests.Run(runner, context);
 QuizEngineTests.Run(runner, context);
@@ -19,6 +20,8 @@ ExamBuilderTests.Run(runner, context);
 ExamPaperTests.Run(runner, context);
 ExamViewModelTests.Run(runner, context);
 QuizViewModelTests.Run(runner, context);
+ChoiceOptionTests.Run(runner, context);
+StatsViewModelTests.Run(runner, context);
 MainViewModelTests.Run(runner, context);
 
 Console.WriteLine();

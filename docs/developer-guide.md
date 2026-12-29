@@ -42,14 +42,26 @@ quiz.
 
 ## Running the tests
 
-A dependency-free smoke-test harness covers the data loader, the statistics
-store, the quiz selection logic, and the full answer/feedback/next-question flow.
+The test harness is a dependency-free console program; it needs no test
+framework.
 
 ```bash
 dotnet run --project tests/SmokeTests -c Release
 ```
 
-It prints a `PASS`/`FAIL` line per check and exits non-zero on failure.
+It groups checks by area — loader, figures, store, migration, quiz engine, exam
+building, exam scoring, the view models and the shared components — and prints a
+heading and a pass or fail count per group, then a total. It exits non-zero when
+any check fails.
+
+Each group is a small static class with a `Run(TestRunner, TestContext)` method in
+`tests/SmokeTests/`, and they are listed in `Program.cs`. To test a new behaviour,
+add `runner.Check("what it should do", condition)` to the matching group, or
+`runner.CheckThrows<TException>("...", () => ...)` for an expected failure.
+
+Every behaviour change needs a check. Keep tests independent of the machine: use
+`TestContext.NewDatabasePath()` for temporary databases and fixed seeds for
+anything random, as the existing groups do.
 
 ## Layout
 
@@ -109,11 +121,13 @@ peers. Keep these points in mind when changing the views:
 - **Landmarks and headings.** The top bar is a `Navigation` landmark, the active
   screen is `Main`, and the screen titles, the question prompt and the Review
   heading carry a heading level, so users can jump between regions and headings.
-- **Colour contrast.** The feedback and topic colours are theme resources in
-  `App.axaml` (`QuizCorrectBrush`, `QuizWrongBrush`, `QuizSkippedBrush`,
-  `QuizTopicBrush`), chosen to meet the WCAG AA 4.5:1 ratio for normal text in
-  both themes. Do not hard-code text colours in the views; add a themed resource
-  instead.
+- **Colour contrast.** Text and surface colours are theme resources in `App.axaml`.
+  The feedback and topic text (`QuizCorrectBrush`, `QuizWrongBrush`,
+  `QuizSkippedBrush`, `QuizTopicBrush`) is chosen to meet the WCAG AA 4.5:1 ratio
+  for normal text in both themes, and the choice and navigation colours
+  (`ChoiceBorderBrush`, `ChoiceCorrectBorderBrush`, `ChoiceSelectedBorderBrush`,
+  `NavBackgroundBrush`, `SubtleBorderBrush`, and the rest) live there too. Do not
+  hard-code a colour in a view; add a themed resource instead.
 - **Focus.** When a new question is shown, focus moves to the question heading (a
   focusable, non-tab-stop `TextBlock`), so a keyboard or screen-reader user
   starts at the question. The confirmation dialogs default to the safe action
