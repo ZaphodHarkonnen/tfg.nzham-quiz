@@ -11,11 +11,11 @@ namespace nzart_quiz.Services;
 ///
 /// A skipped question is counted separately from a wrong answer: it does not
 /// count against the success rate, but it does mark the question as seen.
+///
+/// The schema is created and upgraded by <see cref="StatsSchema"/>.
 /// </summary>
 public sealed class StatsStore : IDisposable
 {
-    private const int SchemaVersion = 3;
-
     private readonly SqliteConnection _connection;
 
     public string DatabasePath { get; }
@@ -34,7 +34,7 @@ public sealed class StatsStore : IDisposable
         }.ToString());
         _connection.Open();
 
-        Initialize();
+        StatsSchema.Initialize(_connection);
     }
 
     /// <summary>Default per-user database location, following XDG conventions.</summary>
@@ -50,97 +50,6 @@ public sealed class StatsStore : IDisposable
         return Path.Combine(baseDir, "nzart-quiz", "stats.db");
     }
 
-    private void Initialize()
-    {
-        using var cmd = _connection.CreateCommand();
-        cmd.CommandText = """
-            PRAGMA journal_mode = WAL;
-
-            CREATE TABLE IF NOT EXISTS meta (
-                key   TEXT PRIMARY KEY,
-                value TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS question_stats (
-                qid         TEXT PRIMARY KEY,
-                correct     INTEGER NOT NULL DEFAULT 0,
-                wrong       INTEGER NOT NULL DEFAULT 0,
-                skipped     INTEGER NOT NULL DEFAULT 0,
-                last_seen   TEXT,
-                last_result INTEGER
-            );
-
-            CREATE TABLE IF NOT EXISTS attempts (
-                id      INTEGER PRIMARY KEY AUTOINCREMENT,
-                qid     TEXT NOT NULL,
-                ts      TEXT NOT NULL,
-                chosen  INTEGER NOT NULL,
-                correct INTEGER NOT NULL,
-                skipped INTEGER NOT NULL DEFAULT 0
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_attempts_qid ON attempts(qid);
-
-            CREATE TABLE IF NOT EXISTS exam_attempts (
-                id               INTEGER PRIMARY KEY AUTOINCREMENT,
-                ts               TEXT NOT NULL,
-                total            INTEGER NOT NULL,
-                correct          INTEGER NOT NULL,
-                duration_seconds INTEGER NOT NULL
-            );
-
-            INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', '3');
-            """;
-        cmd.ExecuteNonQuery();
-
-        Migrate();
-    }
-
-    /// <summary>
-    /// Brings an older database up to the current schema. Databases created
-    /// before skipping existed lack the 'skipped' columns; add them in place.
-    /// The exam_attempts table is created by the CREATE TABLE IF NOT EXISTS in
-    /// <see cref="Initialize"/>, so it needs no column changes here.
-    /// </summary>
-    private void Migrate()
-    {
-        if (!ColumnExists("question_stats", "skipped"))
-        {
-            using var addStat = _connection.CreateCommand();
-            addStat.CommandText =
-                "ALTER TABLE question_stats ADD COLUMN skipped INTEGER NOT NULL DEFAULT 0;";
-            addStat.ExecuteNonQuery();
-        }
-
-        if (!ColumnExists("attempts", "skipped"))
-        {
-            using var addAttempt = _connection.CreateCommand();
-            addAttempt.CommandText =
-                "ALTER TABLE attempts ADD COLUMN skipped INTEGER NOT NULL DEFAULT 0;";
-            addAttempt.ExecuteNonQuery();
-        }
-
-        using var bump = _connection.CreateCommand();
-        bump.CommandText =
-            "INSERT INTO meta(key, value) VALUES ('schema_version', '3') " +
-            "ON CONFLICT(key) DO UPDATE SET value = '3';";
-        bump.ExecuteNonQuery();
-    }
-
-    private bool ColumnExists(string table, string column)
-    {
-        using var cmd = _connection.CreateCommand();
-        cmd.CommandText = $"PRAGMA table_info({table});";
-        using var reader = cmd.ExecuteReader();
-        while (reader.Read())
-        {
-            // Column 1 is the column name.
-            if (string.Equals(reader.GetString(1), column, StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
-        return false;
-    }
-
     /// <summary>Records one answered question and updates its running totals.</summary>
     /// <param name="qid">Global question id.</param>
     /// <param name="chosen">1-based index of the choice the user selected.</param>
@@ -150,39 +59,33 @@ public sealed class StatsStore : IDisposable
         var now = DateTimeOffset.UtcNow.ToString("o");
         using var tx = _connection.BeginTransaction();
 
-        using (var upsert = _connection.CreateCommand())
-        {
-            upsert.Transaction = tx;
-            upsert.CommandText = """
-                INSERT INTO question_stats(qid, correct, wrong, skipped, last_seen, last_result)
-                VALUES ($qid, $c, $w, 0, $ts, $r)
-                ON CONFLICT(qid) DO UPDATE SET
-                    correct     = correct + $c,
-                    wrong       = wrong + $w,
-                    last_seen   = $ts,
-                    last_result = $r;
-                """;
-            upsert.Parameters.AddWithValue("$qid", qid);
-            upsert.Parameters.AddWithValue("$c", isCorrect ? 1 : 0);
-            upsert.Parameters.AddWithValue("$w", isCorrect ? 0 : 1);
-            upsert.Parameters.AddWithValue("$ts", now);
-            upsert.Parameters.AddWithValue("$r", isCorrect ? 1 : 0);
-            upsert.ExecuteNonQuery();
-        }
+        Execute(
+            """
+            INSERT INTO question_stats(qid, correct, wrong, skipped, last_seen, last_result)
+            VALUES ($qid, $c, $w, 0, $ts, $r)
+            ON CONFLICT(qid) DO UPDATE SET
+                correct     = correct + $c,
+                wrong       = wrong + $w,
+                last_seen   = $ts,
+                last_result = $r;
+            """,
+            tx,
+            ("$qid", qid),
+            ("$c", isCorrect ? 1 : 0),
+            ("$w", isCorrect ? 0 : 1),
+            ("$ts", now),
+            ("$r", isCorrect ? 1 : 0));
 
-        using (var log = _connection.CreateCommand())
-        {
-            log.Transaction = tx;
-            log.CommandText = """
-                INSERT INTO attempts(qid, ts, chosen, correct, skipped)
-                VALUES ($qid, $ts, $chosen, $r, 0);
-                """;
-            log.Parameters.AddWithValue("$qid", qid);
-            log.Parameters.AddWithValue("$ts", now);
-            log.Parameters.AddWithValue("$chosen", chosen);
-            log.Parameters.AddWithValue("$r", isCorrect ? 1 : 0);
-            log.ExecuteNonQuery();
-        }
+        Execute(
+            """
+            INSERT INTO attempts(qid, ts, chosen, correct, skipped)
+            VALUES ($qid, $ts, $chosen, $r, 0);
+            """,
+            tx,
+            ("$qid", qid),
+            ("$ts", now),
+            ("$chosen", chosen),
+            ("$r", isCorrect ? 1 : 0));
 
         tx.Commit();
     }
@@ -197,33 +100,27 @@ public sealed class StatsStore : IDisposable
         var now = DateTimeOffset.UtcNow.ToString("o");
         using var tx = _connection.BeginTransaction();
 
-        using (var upsert = _connection.CreateCommand())
-        {
-            upsert.Transaction = tx;
-            upsert.CommandText = """
-                INSERT INTO question_stats(qid, correct, wrong, skipped, last_seen, last_result)
-                VALUES ($qid, 0, 0, 1, $ts, NULL)
-                ON CONFLICT(qid) DO UPDATE SET
-                    skipped   = skipped + 1,
-                    last_seen = $ts;
-                """;
-            upsert.Parameters.AddWithValue("$qid", qid);
-            upsert.Parameters.AddWithValue("$ts", now);
-            upsert.ExecuteNonQuery();
-        }
+        Execute(
+            """
+            INSERT INTO question_stats(qid, correct, wrong, skipped, last_seen, last_result)
+            VALUES ($qid, 0, 0, 1, $ts, NULL)
+            ON CONFLICT(qid) DO UPDATE SET
+                skipped   = skipped + 1,
+                last_seen = $ts;
+            """,
+            tx,
+            ("$qid", qid),
+            ("$ts", now));
 
-        using (var log = _connection.CreateCommand())
-        {
-            log.Transaction = tx;
-            // chosen = 0 marks "no choice made"; the skipped flag carries the meaning.
-            log.CommandText = """
-                INSERT INTO attempts(qid, ts, chosen, correct, skipped)
-                VALUES ($qid, $ts, 0, 0, 1);
-                """;
-            log.Parameters.AddWithValue("$qid", qid);
-            log.Parameters.AddWithValue("$ts", now);
-            log.ExecuteNonQuery();
-        }
+        // chosen = 0 marks "no choice made"; the skipped flag carries the meaning.
+        Execute(
+            """
+            INSERT INTO attempts(qid, ts, chosen, correct, skipped)
+            VALUES ($qid, $ts, 0, 0, 1);
+            """,
+            tx,
+            ("$qid", qid),
+            ("$ts", now));
 
         tx.Commit();
     }
@@ -307,40 +204,25 @@ public sealed class StatsStore : IDisposable
     public void Reset()
     {
         using var tx = _connection.BeginTransaction();
-        using (var a = _connection.CreateCommand())
-        {
-            a.Transaction = tx;
-            a.CommandText = "DELETE FROM attempts;";
-            a.ExecuteNonQuery();
-        }
-        using (var b = _connection.CreateCommand())
-        {
-            b.Transaction = tx;
-            b.CommandText = "DELETE FROM question_stats;";
-            b.ExecuteNonQuery();
-        }
-        using (var c = _connection.CreateCommand())
-        {
-            c.Transaction = tx;
-            c.CommandText = "DELETE FROM exam_attempts;";
-            c.ExecuteNonQuery();
-        }
+        Execute("DELETE FROM attempts;", tx);
+        Execute("DELETE FROM question_stats;", tx);
+        Execute("DELETE FROM exam_attempts;", tx);
         tx.Commit();
     }
 
     /// <summary>Records a completed practice exam.</summary>
     public void RecordExamAttempt(int total, int correct, TimeSpan duration)
     {
-        using var cmd = _connection.CreateCommand();
-        cmd.CommandText = """
+        Execute(
+            """
             INSERT INTO exam_attempts(ts, total, correct, duration_seconds)
             VALUES ($ts, $total, $correct, $duration);
-            """;
-        cmd.Parameters.AddWithValue("$ts", DateTimeOffset.UtcNow.ToString("o"));
-        cmd.Parameters.AddWithValue("$total", total);
-        cmd.Parameters.AddWithValue("$correct", correct);
-        cmd.Parameters.AddWithValue("$duration", (long)Math.Round(duration.TotalSeconds));
-        cmd.ExecuteNonQuery();
+            """,
+            transaction: null,
+            ("$ts", DateTimeOffset.UtcNow.ToString("o")),
+            ("$total", total),
+            ("$correct", correct),
+            ("$duration", (long)Math.Round(duration.TotalSeconds)));
     }
 
     /// <summary>Returns recorded exam attempts, most recent first.</summary>
@@ -367,8 +249,19 @@ public sealed class StatsStore : IDisposable
         return result;
     }
 
-    public void Dispose()
+    /// <summary>Runs a non-query command, optionally inside a transaction.</summary>
+    private void Execute(
+        string sql,
+        SqliteTransaction? transaction,
+        params (string Name, object? Value)[] parameters)
     {
-        _connection.Dispose();
+        using var cmd = _connection.CreateCommand();
+        cmd.Transaction = transaction;
+        cmd.CommandText = sql;
+        foreach (var (name, value) in parameters)
+            cmd.Parameters.AddWithValue(name, value ?? DBNull.Value);
+        cmd.ExecuteNonQuery();
     }
+
+    public void Dispose() => _connection.Dispose();
 }
