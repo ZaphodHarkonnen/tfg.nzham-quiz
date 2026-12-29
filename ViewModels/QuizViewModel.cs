@@ -70,6 +70,14 @@ public partial class QuizViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool HasImage { get; set; }
 
+    /// <summary>
+    /// Screen-reader description of the current figure (empty when there is
+    /// none). Bound to the figure's automation name so assistive technology can
+    /// announce what the diagram shows.
+    /// </summary>
+    [ObservableProperty]
+    public partial string FigureDescription { get; set; } = "";
+
     [ObservableProperty]
     public partial string ProgressText { get; set; } = "";
 
@@ -265,6 +273,7 @@ public partial class QuizViewModel : ViewModelBase
             QuestionText = "";
             ImageBytes = null;
             HasImage = false;
+            FigureDescription = "";
             ProgressText = "No questions match the current filter.";
             return;
         }
@@ -293,10 +302,13 @@ public partial class QuizViewModel : ViewModelBase
     /// <summary>
     /// Loads a figure image from embedded resources (or a file on disk as a
     /// fallback) as encoded bytes. Returns null when the question has no figure
-    /// or the figure cannot be read. Also updates <see cref="HasImage"/>.
+    /// or the figure cannot be read. Also updates <see cref="HasImage"/> and
+    /// <see cref="FigureDescription"/>.
     /// </summary>
     private byte[]? LoadImage(string? fileName)
     {
+        FigureDescription = FigureDescriptions.For(fileName);
+
         if (fileName is null)
         {
             HasImage = false;

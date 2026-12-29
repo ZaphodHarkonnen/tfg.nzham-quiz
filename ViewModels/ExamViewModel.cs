@@ -88,6 +88,13 @@ public partial class ExamViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool HasImage { get; set; }
 
+    /// <summary>
+    /// Screen-reader description of the current figure (empty when there is
+    /// none), bound to the figure's automation name.
+    /// </summary>
+    [ObservableProperty]
+    public partial string FigureDescription { get; set; } = "";
+
     [ObservableProperty]
     public partial string ProgressText { get; set; } = "";
 
@@ -315,6 +322,8 @@ public partial class ExamViewModel : ViewModelBase
 
     private byte[]? LoadImage(string? fileName)
     {
+        FigureDescription = FigureDescriptions.For(fileName);
+
         if (fileName is null)
         {
             HasImage = false;

@@ -22,12 +22,19 @@ public static class EmbeddedResources
     /// <summary>Resource name of the bundled question bank.</summary>
     public static string QuestionBankResourceName => $"{ResourceRoot}.data.nzart.json";
 
+    /// <summary>Resource name of the bundled figure descriptions.</summary>
+    public static string FigureDescriptionsResourceName => $"{ResourceRoot}.data.figure-descriptions.json";
+
     /// <summary>True when the question bank is compiled into the binary.</summary>
     public static bool HasQuestionBank => Assembly.GetManifestResourceInfo(QuestionBankResourceName) is not null;
 
     /// <summary>Opens the embedded question bank, or null when it is not bundled.</summary>
     public static Stream? OpenQuestionBank()
         => Assembly.GetManifestResourceStream(QuestionBankResourceName);
+
+    /// <summary>Opens the embedded figure descriptions, or null when not bundled.</summary>
+    public static Stream? OpenFigureDescriptions()
+        => Assembly.GetManifestResourceStream(FigureDescriptionsResourceName);
 
     /// <summary>
     /// Returns the figure image with the given file name (for example "npn.jpg")

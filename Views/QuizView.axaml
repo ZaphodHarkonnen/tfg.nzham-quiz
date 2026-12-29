@@ -70,6 +70,7 @@
                        MaxWidth="420" MaxHeight="240"
                        HorizontalAlignment="Left"
                        Stretch="Uniform"
+                       AutomationProperties.Name="{Binding FigureDescription}"
                        IsVisible="{Binding HasImage}" />
 
                 <!-- Choices: click a row to answer instantly -->

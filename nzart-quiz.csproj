@@ -28,9 +28,15 @@
       The question bank and figures are compiled into the binary as embedded
       resources so an installed copy works regardless of layout. They are also
       copied next to the build output to keep file-based overrides working.
+
+      The .png figures are rendered from the SVG masters in figures/ by
+      packaging/build-figures.sh and take precedence over the original .jpg
+      scans. figure-descriptions.json holds their screen-reader descriptions.
     -->
     <EmbeddedResource Include="data\nzart.json" LogicalName="nzart_quiz.Resources.data.nzart.json" />
+    <EmbeddedResource Include="data\figure-descriptions.json" LogicalName="nzart_quiz.Resources.data.figure-descriptions.json" />
     <EmbeddedResource Include="images\*.jpg" LogicalName="nzart_quiz.Resources.images.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="images\*.png" LogicalName="nzart_quiz.Resources.images.%(Filename)%(Extension)" />
 
     <Content Include="data/**" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="images/**" CopyToOutputDirectory="PreserveNewest" />

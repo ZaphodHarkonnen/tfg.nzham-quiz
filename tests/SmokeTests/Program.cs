@@ -37,9 +37,18 @@ using (var embeddedBankStream = EmbeddedResources.OpenQuestionBank())
 Check("every question's figure is readable from embedded resources",
     bank.Questions.Where(q => q.Img is not null).All(q => PathResolver.ReadImage(q.Img!) is { Length: > 0 }));
 var npn = PathResolver.ReadImage("npn.jpg");
-Check("embedded image has JPEG magic bytes", npn is { Length: > 3 } && npn[0] == 0xFF && npn[1] == 0xD8);
+Check("a figure with an SVG master resolves to the rendered PNG",
+    npn is { Length: > 3 } && npn[0] == 0x89 && npn[1] == 0x50 && npn[2] == 0x4E && npn[3] == 0x47);
+var npnJpg = EmbeddedResources.ReadImage("npn.jpg");
+Check("the original JPEG scan is still bundled",
+    npnJpg is { Length: > 3 } && npnJpg[0] == 0xFF && npnJpg[1] == 0xD8);
 Check("unknown image returns null", PathResolver.ReadImage("does-not-exist.png") is null);
 Check("embedded image lookup is case-insensitive", PathResolver.ReadImage("NPN.JPG") is { Length: > 0 });
+Check("a figure description is available for the recreated figure",
+    FigureDescriptions.For("npn.jpg").Contains("NPN", StringComparison.Ordinal));
+Check("figure descriptions match on base name too", FigureDescriptions.For("npn").Length > 0);
+Check("a figure without a description returns empty",
+    FigureDescriptions.For("hfsta.jpg") == "" && FigureDescriptions.For(null) == "");
 
 // --- store ----------------------------------------------------------------
 var dbPath = Path.Combine(Path.GetTempPath(), $"nzart-quiz-test-{Guid.NewGuid():N}.db");
@@ -391,6 +400,24 @@ using (var store = new StatsStore(dbPath))
     Check("next is disabled while another screen is showing",
         !quiz.NextQuestionCommand.CanExecute(null));
     quiz.IsActive = true;
+}
+
+// --- figure accessibility -------------------------------------------------
+using (var store = new StatsStore(dbPath))
+{
+    // A described figure (only npn so far) must surface its description through
+    // the view model. Seed the engine until the first question is a described
+    // figure, so the check stays deterministic.
+    string? description = null;
+    for (var seed = 1; seed <= 600 && description is null; seed++)
+    {
+        var probe = new QuizViewModel(bank, new QuizEngine(seed), store);
+        if (probe.HasImage && probe.FigureDescription.Length > 0)
+            description = probe.FigureDescription;
+    }
+
+    Check("a described figure question exposes its screen-reader description",
+        description is not null && description.Contains("NPN", StringComparison.Ordinal));
 }
 
 // --- main view model screen switching -------------------------------------

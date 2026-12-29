@@ -77,6 +77,7 @@
                        MaxWidth="420" MaxHeight="240"
                        HorizontalAlignment="Left"
                        Stretch="Uniform"
+                       AutomationProperties.Name="{Binding FigureDescription}"
                        IsVisible="{Binding HasImage}" />
 
                 <ItemsControl ItemsSource="{Binding Choices}">

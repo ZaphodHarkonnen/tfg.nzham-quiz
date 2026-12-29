@@ -19,19 +19,24 @@ public static class PathResolver
 
     /// <summary>
     /// Returns the bytes of a figure image, preferring the embedded copy and
-    /// falling back to a file on disk. Returns null when the image is missing.
+    /// falling back to a file on disk. A rendered <c>.png</c> (from the SVG
+    /// master) is preferred over the original <c>.jpg</c> scan. Returns null when
+    /// the image is missing.
     /// </summary>
     public static byte[]? ReadImage(string fileName)
     {
-        var embedded = EmbeddedResources.ReadImage(fileName);
-        if (embedded is not null)
-            return embedded;
-
-        foreach (var dir in ImageSearchDirectories())
+        foreach (var candidate in Candidates(fileName))
         {
-            var candidate = Path.Combine(dir, fileName);
-            if (File.Exists(candidate))
-                return File.ReadAllBytes(candidate);
+            var embedded = EmbeddedResources.ReadImage(candidate);
+            if (embedded is not null)
+                return embedded;
+
+            foreach (var dir in ImageSearchDirectories())
+            {
+                var path = Path.Combine(dir, candidate);
+                if (File.Exists(path))
+                    return File.ReadAllBytes(path);
+            }
         }
 
         return null;
@@ -40,13 +45,30 @@ public static class PathResolver
     /// <summary>Absolute path to a figure file, or the bundled filename when not found.</summary>
     public static string ResolveImage(string fileName)
     {
-        foreach (var dir in ImageSearchDirectories())
+        foreach (var candidate in Candidates(fileName))
         {
-            var candidate = Path.Combine(dir, fileName);
-            if (File.Exists(candidate))
-                return Path.GetFullPath(candidate);
+            foreach (var dir in ImageSearchDirectories())
+            {
+                var path = Path.Combine(dir, candidate);
+                if (File.Exists(path))
+                    return Path.GetFullPath(path);
+            }
         }
         return Path.Combine(AppDirectory, "images", fileName);
+    }
+
+    /// <summary>
+    /// Figure files to try, in order of preference: a rendered <c>.png</c> (from
+    /// the SVG master) first, then the given name (usually the original
+    /// <c>.jpg</c> scan).
+    /// </summary>
+    private static IEnumerable<string> Candidates(string fileName)
+    {
+        var png = Path.ChangeExtension(fileName, ".png");
+        if (!string.Equals(png, fileName, StringComparison.OrdinalIgnoreCase))
+            yield return png;
+
+        yield return fileName;
     }
 
     private static IEnumerable<string> ImageSearchDirectories()
