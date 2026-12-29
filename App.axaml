@@ -10,21 +10,44 @@
     </Application.DataTemplates>
 
     <!--
-        Feedback colours are chosen per theme so the text keeps enough contrast
-        to read on either background (at least 4.5:1 against white in the light
-        theme and against the dark theme surface). Both variants meet the WCAG
-        AA contrast ratio for normal text.
+        Feedback text colours are chosen per theme so the text keeps enough
+        contrast to read on either background (at least 4.5:1 against white in
+        the light theme and against the dark theme surface). Both variants meet
+        the WCAG AA contrast ratio for normal text.
+
+        The remaining view colours live here too, so no colour is hard-coded in a
+        view. The choice and navigation colours currently share a value in both
+        themes, but keeping them themed lets the light and dark variants diverge
+        later without touching a view.
     -->
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="NavBackgroundBrush" Color="#1F2937" />
+                    <SolidColorBrush x:Key="SubtleBorderBrush" Color="#33808080" />
+                    <SolidColorBrush x:Key="ChoiceBorderBrush" Color="#D1D5DB" />
+                    <SolidColorBrush x:Key="ChoiceCorrectBorderBrush" Color="#16A34A" />
+                    <SolidColorBrush x:Key="ChoiceCorrectBackgroundBrush" Color="#3316A34A" />
+                    <SolidColorBrush x:Key="ChoiceWrongBorderBrush" Color="#DC2626" />
+                    <SolidColorBrush x:Key="ChoiceWrongBackgroundBrush" Color="#33DC2626" />
+                    <SolidColorBrush x:Key="ChoiceSelectedBorderBrush" Color="#3B82F6" />
+                    <SolidColorBrush x:Key="ChoiceSelectedBackgroundBrush" Color="#33256EB0" />
                     <SolidColorBrush x:Key="QuizTopicBrush" Color="#6B7280" />
                     <SolidColorBrush x:Key="QuizCorrectBrush" Color="#15803D" />
                     <SolidColorBrush x:Key="QuizWrongBrush" Color="#DC2626" />
                     <SolidColorBrush x:Key="QuizSkippedBrush" Color="#B45309" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="NavBackgroundBrush" Color="#1F2937" />
+                    <SolidColorBrush x:Key="SubtleBorderBrush" Color="#33808080" />
+                    <SolidColorBrush x:Key="ChoiceBorderBrush" Color="#D1D5DB" />
+                    <SolidColorBrush x:Key="ChoiceCorrectBorderBrush" Color="#16A34A" />
+                    <SolidColorBrush x:Key="ChoiceCorrectBackgroundBrush" Color="#3316A34A" />
+                    <SolidColorBrush x:Key="ChoiceWrongBorderBrush" Color="#DC2626" />
+                    <SolidColorBrush x:Key="ChoiceWrongBackgroundBrush" Color="#33DC2626" />
+                    <SolidColorBrush x:Key="ChoiceSelectedBorderBrush" Color="#3B82F6" />
+                    <SolidColorBrush x:Key="ChoiceSelectedBackgroundBrush" Color="#33256EB0" />
                     <SolidColorBrush x:Key="QuizTopicBrush" Color="#9CA3AF" />
                     <SolidColorBrush x:Key="QuizCorrectBrush" Color="#4ADE80" />
                     <SolidColorBrush x:Key="QuizWrongBrush" Color="#F87171" />

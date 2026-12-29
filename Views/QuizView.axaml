@@ -53,7 +53,7 @@
                 <!-- Feedback -->
                 <Border IsVisible="{Binding HasAnswered}"
                         Padding="12,10" CornerRadius="6"
-                        BorderThickness="1" BorderBrush="#33808080">
+                        BorderThickness="1" BorderBrush="{DynamicResource SubtleBorderBrush}">
                     <StackPanel Spacing="4">
                         <TextBlock Text="{Binding FeedbackText}"
                                    TextWrapping="Wrap"

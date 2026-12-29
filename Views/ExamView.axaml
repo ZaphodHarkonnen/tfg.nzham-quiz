@@ -14,8 +14,8 @@
 
     <UserControl.Styles>
         <Style Selector="Border.choice.selected">
-            <Setter Property="Background" Value="#33256EB0" />
-            <Setter Property="BorderBrush" Value="#3B82F6" />
+            <Setter Property="Background" Value="{DynamicResource ChoiceSelectedBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ChoiceSelectedBorderBrush}" />
         </Style>
         <Style Selector="TextBlock.review-correct">
             <Setter Property="Foreground" Value="{DynamicResource QuizCorrectBrush}" />
@@ -108,7 +108,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:ExamReviewRow">
                             <Border Padding="12,10" Margin="0,4" CornerRadius="6"
-                                    BorderThickness="1" BorderBrush="#33808080">
+                                    BorderThickness="1" BorderBrush="{DynamicResource SubtleBorderBrush}">
                                 <StackPanel Spacing="4">
                                     <TextBlock Text="{Binding Heading}" FontWeight="SemiBold"
                                                TextWrapping="Wrap" />

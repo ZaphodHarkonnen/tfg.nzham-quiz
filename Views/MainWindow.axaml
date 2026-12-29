@@ -57,7 +57,7 @@
 
     <DockPanel>
         <!-- Top navigation bar -->
-        <Border DockPanel.Dock="Top" Padding="16,12" Background="#1F2937"
+        <Border DockPanel.Dock="Top" Padding="16,12" Background="{DynamicResource NavBackgroundBrush}"
                 AutomationProperties.LandmarkType="Navigation">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Left"
@@ -84,7 +84,7 @@
 
         <!-- Filter bar (shared by both screens in future; visible on quiz) -->
         <Border DockPanel.Dock="Top" Padding="16,10"
-                BorderThickness="0,0,0,1" BorderBrush="#33808080"
+                BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SubtleBorderBrush}"
                 IsVisible="{Binding IsQuizActive}">
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <TextBlock x:Name="FocusLabel" VerticalAlignment="Center"
