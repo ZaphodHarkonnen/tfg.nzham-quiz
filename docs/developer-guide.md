@@ -108,7 +108,7 @@ Two details matter when working with the data:
 Some questions show a figure. The originals are low-resolution greyscale JPEG
 scans in `images/*.jpg`; they are the authoritative content, so do not edit them.
 
-Each figure is being recreated as an SVG master under `figures/`.
+Every figure has an SVG master under `figures/`.
 `packaging/build-figures.sh` renders each master twice, on a transparent
 background, so the diagram reads cleanly on either theme:
 
@@ -131,7 +131,8 @@ it changes. The descriptions are read by `Services/FigureDescriptions` and bound
 to the figure's `AutomationProperties.Name`, so a screen reader announces what
 the diagram shows. Reproduce every label in a redrawn figure exactly — terminal
 numbers, element letters and block names are all referenced by the questions and
-their answers.
+their answers. The [figure recreation review](figure-review.md) shows the
+originals and the recreated renderings side by side.
 
 ## The practice exam
 

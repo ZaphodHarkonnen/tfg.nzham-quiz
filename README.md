@@ -10,7 +10,10 @@ Built with C# / .NET 10 and Avalonia UI.
 ## Features
 
 - **Random questions** from all 600 in the NZART question bank, including
-  figure questions shown as images.
+  figure questions shown as diagrams.
+- **Clear, accessible figures** — the diagrams are redrawn as scalable images
+  that stay crisp at any size, suit the light and dark themes, and are described
+  for screen readers.
 - **Instant feedback** — the correct answer is highlighted and named, and a wrong
   answer is marked so you can see where you went astray.
 - **Skip a question** you do not know, without it counting as a wrong answer.

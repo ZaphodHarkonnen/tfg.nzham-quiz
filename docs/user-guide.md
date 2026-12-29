@@ -49,7 +49,8 @@ There are two ways to answer:
 The four answers are labelled a, b, c and d on the screen.
 
 Some questions show a picture, such as a drawing of a circuit or an antenna.
-Look at the picture before you choose your answer.
+Look at the picture before you choose your answer. If you use a screen reader,
+each picture is described for you.
 
 ![A question that includes a block diagram of an HF station](images/quiz-figure-question.png)
 
